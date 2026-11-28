@@ -33,6 +33,11 @@ assert "is_owner" in sources["admin-delete-post"], "admin-delete-post: owner aut
 assert '"user_id":"eq."+user.id' in sources["delete-my-post"] or '"user_id":"eq." + user.id' in sources["delete-my-post"]
 assert 'user_id:"eq."+user.id' in sources["my-posts"] or 'user_id: "eq." + user.id' in sources["my-posts"]
 
+# Approval must remove the private duplicate after the public copy is committed.
+approval = sources["admin-approve-post"]
+assert '"/storage/v1/object/pending-images"' in approval, "admin-approve-post: private image copy must be removed after approval"
+assert "storage_cleanup_queue" in approval, "admin-approve-post: failed private image cleanup must be queued"
+
 # Rejected pending posts must clean private images or enqueue a retry.
 rejection = sources["admin-update-post-status"]
 assert '&select=id,title,description,status,image_urls' in rejection, "admin-update-post-status: pending image paths must be loaded"
