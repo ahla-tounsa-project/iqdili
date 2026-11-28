@@ -169,7 +169,28 @@ Deno.serve(async (req: Request) => {
       signal: AbortSignal.timeout(30000)
     });
     if (!aiResponse.ok) {
-      console.error("Groq request failed", aiResponse.status);
+      // Log only bounded provider diagnostics. Never log request messages,
+      // authorization headers, API keys, or the raw response body.
+      const providerError = await aiResponse.json().catch(() => null);
+      const rawProviderMessage = typeof providerError?.error?.message === "string"
+        ? providerError.error.message
+        : "";
+      const safeProviderMessage = rawProviderMessage
+        .replaceAll(question, "[user question redacted]")
+        .replace(/gsk_[A-Za-z0-9_-]+/g, "[key redacted]")
+        .replace(/Bearer\\s+[^\\s"'\\x60]+/gi, "Bearer [redacted]")
+        .slice(0, 500);
+      const providerCode = typeof providerError?.error?.code === "string"
+        ? providerError.error.code.slice(0, 80)
+        : "unknown";
+      const providerType = typeof providerError?.error?.type === "string"
+        ? providerError.error.type.slice(0, 80)
+        : "unknown";
+      console.error("Groq request failed", aiResponse.status, {
+        code: providerCode,
+        type: providerType,
+        message: safeProviderMessage || "No structured provider message"
+      });
       return reply({ error: "صار خلل مؤقت في إعداد الإجابة. عاود بعد شوية." }, 502);
     }
     const aiData = await aiResponse.json().catch(() => ({}));
