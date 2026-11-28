@@ -1,0 +1,41 @@
+name: Validate startup analytics and listings
+on:
+  push:
+    branches: ["fix/startup-analytics-retry-current-main"]
+    paths:
+      - "index.html"
+      - "supabase/functions/**"
+      - "tests/edge-function-source-contracts.py"
+      - "tests/validate-startup-analytics-and-listings.py"
+      - "tests/validate-groq-error-diagnostics.py"
+      - ".github/workflows/startup-analytics-listings-check.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "index.html"
+      - "supabase/functions/**"
+      - "tests/edge-function-source-contracts.py"
+      - "tests/validate-startup-analytics-and-listings.py"
+      - "tests/validate-groq-error-diagnostics.py"
+      - ".github/workflows/startup-analytics-listings-check.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Ask Edge Function
+        run: deno check supabase/functions/ask-iqdili/index.ts
+      - name: Validate startup behavior and inline JavaScript
+        run: |
+          python3 tests/validate-startup-analytics-and-listings.py
+          python3 tests/validate-groq-error-diagnostics.py
+          python3 tests/edge-function-source-contracts.py
