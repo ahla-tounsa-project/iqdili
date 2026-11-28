@@ -29,6 +29,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Ask Edge Function
+        run: deno check supabase/functions/ask-iqdili/index.ts
       - name: Validate startup behavior and inline JavaScript
         run: |
           python3 tests/validate-startup-analytics-and-listings.py
