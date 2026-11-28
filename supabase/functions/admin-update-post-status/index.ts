@@ -3,6 +3,17 @@ const ALLOWED_ORIGINS = new Set(["https://ahla-tounsa-project.github.io"]);
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
 const reply=(v:unknown,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 const tables=["service_requests","job_posts","real_estate_posts","market_posts"];
+const folders:Record<string,string>={service_requests:"services",job_posts:"jobs",real_estate_posts:"realty",market_posts:"market"};
+function validPendingImagePath(value:unknown,folder:string):value is string{
+ return typeof value==="string"&&value.startsWith(folder+"/")&&/^[a-zA-Z0-9_./-]+\\.(jpg|jpeg|png|webp)$/i.test(value)&&!value.includes("..")&&!value.includes("//");
+}
+async function enqueuePendingImageCleanup(url:string,key:string,paths:string[],reason:string):Promise<boolean>{
+ if(!paths.length)return true;
+ const rows=paths.map(object_path=>({bucket_id:"pending-images",object_path,attempts:0,next_attempt_at:new Date().toISOString(),last_error:reason.slice(0,1000)}));
+ const response=await fetch(url+"/rest/v1/storage_cleanup_queue?on_conflict=bucket_id,object_path",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json","Prefer":"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify(rows)});
+ if(!response.ok)console.error("Rejected post image cleanup queue insert failed",response.status);
+ return response.ok;
+}
 const protectedDemoIds:Record<string,string[]>={service_requests:["13"],job_posts:["7"],market_posts:["2","3","7","8","9"],real_estate_posts:["1","2","6"]};
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
@@ -19,16 +30,34 @@ Deno.serve(async(req:Request)=>{
   if(!check.ok||(await check.json().catch(()=>false))!==true)return reply({error:"صلاحية المراجعة غير متوفرة."},403);
   const body=await req.json(),table=body?.table,id=body?.id,status=body?.status;
   if(typeof table!=="string"||!tables.includes(table)||!(typeof id==="string"||typeof id==="number")||String(id).length>30||!["rejected","unpublished"].includes(status))return reply({error:"الطلب غير صالح."},400);
-  const rowRes=await fetch(url+"/rest/v1/"+table+"?id=eq."+encodeURIComponent(String(id))+"&select=id,title,description,status",{headers:{apikey:key,Authorization:"Bearer "+key}});
+  const rowRes=await fetch(url+"/rest/v1/"+table+"?id=eq."+encodeURIComponent(String(id))+"&select=id,title,description,status,image_urls",{headers:{apikey:key,Authorization:"Bearer "+key}});
   if(!rowRes.ok)return reply({error:"تعذّر تحميل الإعلان."},502);
   const rows=await rowRes.json();if(!Array.isArray(rows)||rows.length!==1)return reply({error:"الإعلان غير موجود."},404);
   const row=rows[0],expected=status==="rejected"?"pending":"approved";
+  const imagePaths=Array.isArray(row.image_urls)?row.image_urls:[];
+  const validImagePaths=imagePaths.filter((path:unknown)=>validPendingImagePath(path,folders[table]));
+  const invalidImagePathCount=imagePaths.length-validImagePaths.length;
   if(row.status!==expected)return reply({error:"حالة الإعلان تبدّلت من قبل. حدّث القائمة."},409);
   const text=(String(row.title||"")+" "+String(row.description||"")).toLowerCase();
   if((protectedDemoIds[table]||[]).includes(String(id))||/(تجريب|تجريبي|اختبار|test|demo|مثال)/i.test(text))return reply({error:"هذا إعلان تجريبي محمي، لا يمكن تغيير حالته."},403);
   const update=await fetch(url+"/rest/v1/"+table+"?id=eq."+encodeURIComponent(String(id))+"&status=eq."+expected,{method:"PATCH",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({status})});
   if(!update.ok)return reply({error:"تعذّر حفظ قرار المراجعة."},502);
   const changed=await update.json();if(!Array.isArray(changed)||!changed.length)return reply({error:"الإعلان تبدّلت حالته من قبل. حدّث القائمة."},409);
-  return reply({ok:true,message:status==="rejected"?"تم رفض الإعلان.":"تم إلغاء نشر الإعلان."});
+  if(status==="rejected"&&(validImagePaths.length||invalidImagePathCount)){
+   let cleanupPending=invalidImagePathCount>0,cleanupQueued=false;
+   if(validImagePaths.length){
+    const removed=await fetch(url+"/storage/v1/object/pending-images",{method:"DELETE",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({prefixes:validImagePaths})});
+    if(!removed.ok){
+     console.error("Rejected post image removal failed",table,String(id),removed.status);
+     cleanupPending=true;
+     cleanupQueued=await enqueuePendingImageCleanup(url,key,validImagePaths,"Rejected post image cleanup failed");
+    }
+   }
+   if(cleanupPending){
+    console.error("Rejected post image cleanup requires follow-up",table,String(id),"queued",cleanupQueued,"invalid_paths",invalidImagePathCount);
+    return reply({ok:true,cleanupPending:true,cleanupQueued,message:cleanupQueued?"تم رفض الإعلان وجدولنا تنظيف صورته تلقائياً.":"تم رفض الإعلان، لكن تنظيف صورته يحتاج متابعة من الإدارة."});
+   }
+  }
+  return reply({ok:true,message:status==="rejected"?"تم رفض الإعلان وتنظيف صورته.":"تم إلغاء نشر الإعلان."});
  }catch(error){console.error("admin-update-post-status",String(error));return reply({error:"صار خطأ أثناء تحديث حالة الإعلان."},500);}
 });
