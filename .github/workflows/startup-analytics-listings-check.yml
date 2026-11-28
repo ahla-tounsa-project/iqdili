@@ -12,6 +12,7 @@ on:
     paths:
       - "index.html"
       - "tests/validate-startup-analytics-and-listings.py"
+      - "tests/validate-groq-error-diagnostics.py"
       - ".github/workflows/startup-analytics-listings-check.yml"
   workflow_dispatch:
 permissions:
