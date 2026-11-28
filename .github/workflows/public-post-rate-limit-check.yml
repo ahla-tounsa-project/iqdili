@@ -1,0 +1,27 @@
+name: Public post rate limit contract
+
+on:
+  push:
+    branches:
+      - main
+      - audit/fix-prelaunch-20261128
+    paths:
+      - "supabase/functions/submit-public-post/index.ts"
+      - "tests/public-post-rate-limit-contract.py"
+      - ".github/workflows/public-post-rate-limit-check.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/submit-public-post/index.ts"
+      - "tests/public-post-rate-limit-contract.py"
+      - ".github/workflows/public-post-rate-limit-check.yml"
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check public post rate limiting
+        run: python tests/public-post-rate-limit-contract.py
