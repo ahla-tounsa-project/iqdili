@@ -5,7 +5,7 @@ const reply=(v:unknown,s=200)=>new Response(JSON.stringify(v),{status:s,headers:
 const tables=["service_requests","job_posts","real_estate_posts","market_posts"];
 const folders:Record<string,string>={service_requests:"services",job_posts:"jobs",real_estate_posts:"realty",market_posts:"market"};
 function validPendingImagePath(value:unknown,folder:string):value is string{
- return typeof value==="string"&&value.startsWith(folder+"/")&&/^[a-zA-Z0-9_./-]+\\.(jpg|jpeg|png|webp)$/i.test(value)&&!value.includes("..")&&!value.includes("//");
+ return typeof value==="string"&&value.startsWith(folder+"/")&&/^[a-zA-Z0-9_./-]+\.(jpg|jpeg|png|webp)$/i.test(value)&&!value.includes("..")&&!value.includes("//");
 }
 async function enqueuePendingImageCleanup(url:string,key:string,paths:string[],reason:string):Promise<boolean>{
  if(!paths.length)return true;
