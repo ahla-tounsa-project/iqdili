@@ -1,6 +1,8 @@
 name: Build signed Ahla Tounsa Android APK
 
 on:
+  push:
+    branches: ["main"]
   workflow_dispatch:
     inputs:
       publish_release:
