@@ -274,6 +274,8 @@ textarea{min-height:105px;resize:vertical}
 input[type="checkbox"]{width:auto;min-height:auto;accent-color:var(--brand)}
 input[type="file"]{padding:8px;background:#fbfcfd}
 input:focus,select:focus,textarea:focus{outline:3px solid rgba(13,148,136,.18);outline-offset:1px;border-color:var(--brand)}
+input[aria-invalid="true"]{border:2px solid #c62828!important;background:#fff8f8;}
+input[aria-invalid="true"]:focus{outline:3px solid rgba(198,40,40,.18);outline-offset:1px;border-color:#c62828!important;}
 input::placeholder,textarea::placeholder{color:#8492a1;opacity:1}
 .row{display:flex;gap:12px}
 .row>*{flex:1;min-width:0}
@@ -1867,7 +1869,7 @@ function cvGenerate(){
  if(!name){
   const message="اكتب الاسم واللقب أولاً باش نحضّرولك السيرة الذاتية.";
   status.textContent=message;
-  nameError.textContent=message;
+  nameError.textContent="الخانة هاذي إجبارية، يلزمك تعمّرها قبل ما تواصل.";
   nameError.hidden=false;
   nameField.setAttribute("aria-invalid","true");
   nameField.focus();
