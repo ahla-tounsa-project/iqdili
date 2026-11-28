@@ -178,7 +178,7 @@ Deno.serve(async (req: Request) => {
       const safeProviderMessage = rawProviderMessage
         .replaceAll(question, "[user question redacted]")
         .replace(/gsk_[A-Za-z0-9_-]+/g, "[key redacted]")
-        .replace(/Bearer\\s+[^\\s"'\\x60]+/gi, "Bearer [redacted]")
+        .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
         .slice(0, 500);
       const providerCode = typeof providerError?.error?.code === "string"
         ? providerError.error.code.slice(0, 80)
