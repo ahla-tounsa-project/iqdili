@@ -70,6 +70,12 @@ checks = {
     "late Supabase SDK load reconnects": 'supabaseSdkScript.addEventListener("load",connect,{once:true})' in HTML,
     "admin is warned when rejected-image cleanup needs follow-up": "if(result.cleanupPending)alert(result.message||" in HTML,
 }
+checks.update({
+    "CV required name has an inline accessible error": 'id="cv-name-error"' in HTML and 'aria-describedby="cv-name-error"' in HTML,
+    "CV required name field turns red when invalid": 'input[aria-invalid="true"]{border:2px solid #c62828' in HTML,
+    "CV missing-name validation reveals and focuses the field": "nameError.hidden=false;" in HTML and 'nameField.setAttribute("aria-invalid","true")' in HTML and 'nameField.scrollIntoView({behavior:"smooth",block:"center"})' in HTML,
+    "CV name error clears after typing": 'el("cv-name").addEventListener("input"' in HTML and 'el("cv-name-error").hidden=true;' in HTML,
+})
 failed = [name for name, passed in checks.items() if not passed]
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + ": " + name)
