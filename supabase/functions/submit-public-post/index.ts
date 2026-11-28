@@ -226,23 +226,26 @@ Deno.serve(async (req: Request) => {
       row.category = category; row.listing_type = listingType; row.price = price;
     }
 
+    // Apply the atomic per-IP hourly limiter to every public post, including text-only submissions.
+    const clientIp = getTrustedClientIp(req.headers);
+    if (!clientIp) return reply({ error: "تعذّر التثبت من الاتصال. عاود المحاولة." }, 503);
+    const fingerprint = await sha256(clientIp + ":" + serviceRoleKey);
+    const limitResponse = await fetch(supabaseUrl + "/rest/v1/rpc/consume_pending_image_rate_limit", {
+      method: "POST",
+      headers: { "apikey": serviceRoleKey, "Authorization": "Bearer " + serviceRoleKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_fingerprint: fingerprint }),
+    });
+    if (!limitResponse.ok) {
+      console.error("Public post rate limit check failed", limitResponse.status);
+      return reply({ error: "الحماية غير متوفرة حالياً. عاود بعد شوية." }, 503);
+    }
+    if (await limitResponse.json().catch(() => false) !== true) {
+      return reply({ error: "وصلت للحدّ المسموح لإرسال الإعلانات. عاود بعد ساعة." }, 429);
+    }
+
     if (file) {
       if (file.size < 1 || file.size > 3145728) return reply({ error: "حجم الصورة لازم ما يفوتش 3 ميغابايت." }, 413);
       if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return reply({ error: "الصورة لازم تكون JPG أو PNG أو WebP." }, 415);
-
-      const clientIp = getTrustedClientIp(req.headers);
-      if (!clientIp) return reply({ error: "تعذّر التثبت من الاتصال. عاود المحاولة." }, 503);
-      const fingerprint = await sha256(clientIp + ":" + serviceRoleKey);
-      const limitResponse = await fetch(supabaseUrl + "/rest/v1/rpc/consume_pending_image_rate_limit", {
-        method: "POST",
-        headers: { "apikey": serviceRoleKey, "Authorization": "Bearer " + serviceRoleKey, "Content-Type": "application/json" },
-        body: JSON.stringify({ p_fingerprint: fingerprint }),
-      });
-      if (!limitResponse.ok) {
-        console.error("Pending image rate limit check failed", limitResponse.status);
-        return reply({ error: "الحماية غير متوفرة حالياً. عاود بعد شوية." }, 503);
-      }
-      if (await limitResponse.json().catch(() => false) !== true) return reply({ error: "وصلت للحدّ المسموح لرفع الصور. عاود بعد ساعة." }, 429);
 
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (!validImageSignature(bytes, file.type)) return reply({ error: "محتوى الملف ما يطابقش نوع الصورة المعلن." }, 415);
