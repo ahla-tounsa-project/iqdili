@@ -3288,7 +3288,7 @@ if(typeof result.answer!=="string"||!result.answer.trim()){
   result.sources.slice(0,7).forEach(source=>{
    try{
     const url=new URL(source.url);
-    if(url.protocol!=="https:"||!["www.commune-tunis.gov.tn","khadamet.gov.tn","www.social.tn","social.tn","www.cnss.tn","cnss.tn","diwan.tn","www.diwan.tn","lois.tn","www.lois.tn"].includes(url.hostname))return;
+    const host=url.hostname.toLowerCase();const officialHost=host==="gov.tn"||host.endsWith(".gov.tn")||["interieur.gov.tn","services.interieur.gov.tn","www.commune-tunis.gov.tn","khadamet.gov.tn","idaraty.tn","www.social.tn","social.tn","www.cnss.tn","cnss.tn","diwan.tn","www.diwan.tn","lois.tn","www.lois.tn"].includes(host);if(url.protocol!=="https:"||url.username||url.password||(url.port&&url.port!=="443")||!officialHost)return;
     const link=document.createElement("a");
     link.href=url.href;
     link.target="_blank";
