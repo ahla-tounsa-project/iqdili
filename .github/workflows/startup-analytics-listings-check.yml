@@ -5,6 +5,7 @@ on:
     paths:
       - "index.html"
       - "tests/validate-startup-analytics-and-listings.py"
+      - "tests/validate-groq-error-diagnostics.py"
       - ".github/workflows/startup-analytics-listings-check.yml"
   pull_request:
     branches: ["main"]
@@ -24,4 +25,6 @@ jobs:
         with:
           python-version: "3.x"
       - name: Validate startup behavior and inline JavaScript
-        run: python3 tests/validate-startup-analytics-and-listings.py
+        run: |
+          python3 tests/validate-startup-analytics-and-listings.py
+          python3 tests/validate-groq-error-diagnostics.py
