@@ -36,6 +36,8 @@ jobs:
           deno-version: v2.x
       - name: Type-check Ask Edge Function
         run: deno check supabase/functions/ask-iqdili/index.ts
+      - name: Type-check administrative status function
+        run: deno check supabase/functions/admin-update-post-status/index.ts
       - name: Validate startup behavior and inline JavaScript
         run: |
           python3 tests/validate-startup-analytics-and-listings.py

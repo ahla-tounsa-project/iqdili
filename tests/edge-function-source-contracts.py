@@ -33,6 +33,12 @@ assert "is_owner" in sources["admin-delete-post"], "admin-delete-post: owner aut
 assert '"user_id":"eq."+user.id' in sources["delete-my-post"] or '"user_id":"eq." + user.id' in sources["delete-my-post"]
 assert 'user_id:"eq."+user.id' in sources["my-posts"] or 'user_id: "eq." + user.id' in sources["my-posts"]
 
+# Rejected pending posts must clean private images or enqueue a retry.
+rejection = sources["admin-update-post-status"]
+assert '&select=id,title,description,status,image_urls' in rejection, "admin-update-post-status: pending image paths must be loaded"
+assert '"/storage/v1/object/pending-images"' in rejection, "admin-update-post-status: rejected private images must be removed"
+assert 'storage_cleanup_queue' in rejection, "admin-update-post-status: failed image cleanup must be queued"
+
 # Account deletion must retain the explicit confirmation and admin-account protection.
 account = sources["delete-account"]
 assert 'body.confirm !== "DELETE"' in account, "delete-account: explicit confirmation guard missing"
