@@ -743,7 +743,7 @@ main>section input[type="file"]::file-selector-button{
 <div class="box">
 <p>حضّر سيرتك الذاتية بالعربية أو الفرنسية، مجاناً ومن غير حساب.</p>
 <p class="note">🔒 خصوصيتك: المعلومات اللي تعمّرها تستعمل فقط لصناعة سيرتك الذاتية في جهازك. ما تتبعثش لقاعدة بيانات أحلى توانسة وما تتخزّنش عندنا. كي تسكّر الصفحة تنجم تضيع المعلومات، لذلك حمّل نسخة PDF قبل ما تخرج.</p>
-<div class="row"><div><label for="cv-template">اختار تصميم السيرة الذاتية</label><select id="cv-template"><option value="modern">حديث واحترافي</option><option value="classic">كلاسيكي ورسمي</option><option value="simple">بسيط ومناسب لأنظمة الانتداب ATS</option></select></div><div><label for="cv-language">لغة السيرة الذاتية</label><select id="cv-language"><option value="fr">Français</option><option value="ar">العربية</option></select></div><div><label for="cv-name">الاسم واللقب *</label><input id="cv-name" maxlength="100" autocomplete="name" placeholder="اسمك ولقبك"></div></div>
+<div class="row"><div><label for="cv-template">اختار تصميم السيرة الذاتية</label><select id="cv-template"><option value="modern">حديث واحترافي</option><option value="classic">كلاسيكي ورسمي</option><option value="simple">بسيط ومناسب لأنظمة الانتداب ATS</option></select></div><div><label for="cv-language">لغة السيرة الذاتية</label><select id="cv-language"><option value="fr">Français</option><option value="ar">العربية</option></select></div><div><label for="cv-name">الاسم واللقب *</label><input id="cv-name" maxlength="100" autocomplete="name" placeholder="اسمك ولقبك" aria-describedby="cv-name-error" aria-invalid="false"><p id="cv-name-error" class="muted" role="alert" aria-live="assertive" hidden style="color:#b42318;font-weight:700;margin:6px 0 0">اكتب الاسم واللقب أولاً.</p></div></div>
 <div class="row"><div><label for="cv-job">الوظيفة المطلوبة</label><input id="cv-job" maxlength="100" placeholder="مثال: عامل إنتاج / مساعد إداري"></div><div><label for="cv-city">المدينة</label><input id="cv-city" maxlength="80" placeholder="صفاقس"></div></div>
 <div class="row"><div><label for="cv-phone">الهاتف (اختياري)</label><input id="cv-phone" type="tel" maxlength="25" autocomplete="tel"></div><div><label for="cv-email">البريد الإلكتروني (اختياري)</label><input id="cv-email" type="email" maxlength="120" autocomplete="email"></div></div>
 <div class="row"><div><label for="cv-photo">صورة شخصية (اختيارية)</label><input id="cv-photo" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG أو PNG أو WebP، حتى 2 ميغابايت. الصورة تبقى في جهازك.</small></div><div><label for="cv-link">LinkedIn أو رابط مهني (اختياري)</label><input id="cv-link" type="url" maxlength="180" placeholder="https://..."></div></div><label for="cv-summary">نبذة قصيرة عنك</label><textarea id="cv-summary" maxlength="700" placeholder="مثال: شخص جدي ومنظم، نحب نتعلم ونخدم ضمن فريق..."></textarea>
@@ -1863,8 +1863,19 @@ el("cv-photo").addEventListener("change",()=>{
  reader.readAsDataURL(file);
 });
 function cvGenerate(){
- const name=cvValue("name"),status=el("cv-status");
- if(!name){status.textContent="اكتب الاسم واللقب أولاً باش نحضّرولك السيرة الذاتية.";el("cv-name").focus();return;}
+ const name=cvValue("name"),status=el("cv-status"),nameField=el("cv-name"),nameError=el("cv-name-error");
+ if(!name){
+  const message="اكتب الاسم واللقب أولاً باش نحضّرولك السيرة الذاتية.";
+  status.textContent=message;
+  nameError.textContent=message;
+  nameError.hidden=false;
+  nameField.setAttribute("aria-invalid","true");
+  nameField.focus();
+  nameField.scrollIntoView({behavior:"smooth",block:"center"});
+  return;
+ }
+ nameError.hidden=true;
+ nameField.setAttribute("aria-invalid","false");
  const fr=el("cv-language").value==="fr";
  const labels=fr?{job:"Poste recherché",city:"Ville",phone:"Téléphone",email:"E-mail",summary:"Profil",education:"Formation",experience:"Expérience professionnelle",skills:"Compétences",languages:"Langues",training:"Stages et formations",license:"Permis de conduire",link:"Profil professionnel"}:{job:"الوظيفة المطلوبة",city:"المدينة",phone:"الهاتف",email:"البريد الإلكتروني",summary:"نبذة شخصية",education:"المستوى الدراسي والتكوين",experience:"الخبرة المهنية",skills:"المهارات",languages:"اللغات",training:"التربصات والدورات",license:"رخصة السياقة",link:"رابط مهني"};
  const values={name,job:cvValue("job"),city:cvValue("city"),phone:cvValue("phone"),email:cvValue("email"),summary:cvValue("summary"),education:cvValue("education"),experience:cvValue("experience"),skills:cvValue("skills"),languages:cvValue("languages"),training:cvValue("training"),license:cvValue("license"),link:cvValue("link")};
@@ -1885,6 +1896,11 @@ function cvGenerate(){
  status.textContent="السيرة الذاتية جاهزة. راجعها، وتنجم تبدّل التصميم أو المعلومات وتعاود تضغط تحضير.";
  el("cv-preview-wrap").scrollIntoView({behavior:"smooth",block:"start"});
 }
+el("cv-name").addEventListener("input",()=>{
+ if(!cvValue("name"))return;
+ el("cv-name-error").hidden=true;
+ el("cv-name").setAttribute("aria-invalid","false");
+});
 el("cv-generate").addEventListener("click",cvGenerate);
 el("cv-reset").addEventListener("click",()=>{
  ["name","job","city","phone","email","photo","link","summary","education","experience","skills","languages","training","license"].forEach(id=>{
