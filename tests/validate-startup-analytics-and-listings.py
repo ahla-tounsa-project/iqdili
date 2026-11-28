@@ -68,6 +68,7 @@ checks = {
     "sign-out restarts presence": 'if(event==="SIGNED_OUT"){\n  restartSitePresence();' in HTML,
     "listing retry is one-time": "if(visibleListingSection&&!publicDataReadyRefreshDone){" in HTML and "publicDataReadyRefreshDone=true;\n  loadData();" in HTML,
     "late Supabase SDK load reconnects": 'supabaseSdkScript.addEventListener("load",connect,{once:true})' in HTML,
+    "admin is warned when rejected-image cleanup needs follow-up": "if(result.cleanupPending)alert(result.message||" in HTML,
 }
 failed = [name for name, passed in checks.items() if not passed]
 for name, passed in checks.items():
