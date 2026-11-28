@@ -37,6 +37,8 @@ assert 'user_id:"eq."+user.id' in sources["my-posts"] or 'user_id: "eq." + user.
 rejection = sources["admin-update-post-status"]
 assert '&select=id,title,description,status,image_urls' in rejection, "admin-update-post-status: pending image paths must be loaded"
 assert '"/storage/v1/object/pending-images"' in rejection, "admin-update-post-status: rejected private images must be removed"
+assert r'+\.(jpg|jpeg|png|webp)' in rejection, "admin-update-post-status: image path extension regex must match normal filenames"
+assert r'+\\.(jpg|jpeg|png|webp)' not in rejection, "admin-update-post-status: image path regex must not require a literal backslash"
 assert 'storage_cleanup_queue' in rejection, "admin-update-post-status: failed image cleanup must be queued"
 
 # Account deletion must retain the explicit confirmation and admin-account protection.
