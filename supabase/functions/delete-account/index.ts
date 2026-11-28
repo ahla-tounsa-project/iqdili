@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // Keep administrator accounts intact so the platform cannot lose its only owner.
-    for (const roleTable of ["admins", "staff_roles"]) {
+    for (const roleTable of ["admins"]) {
       const roleCheck = await api(
         url,
         serviceKey,

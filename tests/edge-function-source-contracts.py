@@ -36,7 +36,8 @@ assert 'user_id:"eq."+user.id' in sources["my-posts"] or 'user_id: "eq." + user.
 # Account deletion must retain the explicit confirmation and admin-account protection.
 account = sources["delete-account"]
 assert 'body.confirm !== "DELETE"' in account, "delete-account: explicit confirmation guard missing"
-assert '["admins", "staff_roles"]' in account, "delete-account: admin/staff protection check missing"
+assert 'for (const roleTable of ["admins"])' in account, "delete-account: admin protection check missing"
+assert '"staff_roles"' not in account, "delete-account: removed staff_roles table must not be referenced"
 
 # Public submission, image upload, and AI requests must verify Turnstile
 # against the current Pages hostname; the obsolete hostname is not accepted.
