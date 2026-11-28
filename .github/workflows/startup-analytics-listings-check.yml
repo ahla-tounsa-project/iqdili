@@ -8,6 +8,7 @@ on:
       - "tests/edge-function-source-contracts.py"
       - "tests/validate-startup-analytics-and-listings.py"
       - "tests/validate-groq-error-diagnostics.py"
+      - "tests/validate-administrative-source-guardrails.py"
       - ".github/workflows/startup-analytics-listings-check.yml"
   pull_request:
     branches: ["main"]
@@ -17,6 +18,7 @@ on:
       - "tests/edge-function-source-contracts.py"
       - "tests/validate-startup-analytics-and-listings.py"
       - "tests/validate-groq-error-diagnostics.py"
+      - "tests/validate-administrative-source-guardrails.py"
       - ".github/workflows/startup-analytics-listings-check.yml"
   workflow_dispatch:
 permissions:
@@ -38,4 +40,5 @@ jobs:
         run: |
           python3 tests/validate-startup-analytics-and-listings.py
           python3 tests/validate-groq-error-diagnostics.py
+          python3 tests/validate-administrative-source-guardrails.py
           python3 tests/edge-function-source-contracts.py
