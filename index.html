@@ -3115,6 +3115,7 @@ el("admin-login-button").addEventListener("click",async()=>{
     });
     const result=await response.json().catch(()=>({}));
     if(!response.ok||!result.ok){alert(result.error||"ما نجّمش نوافق على الإعلان. حدّث القائمة وعاود.");return;}
+    if(result.cleanupPending)alert(result.message||"تمت الموافقة على الإعلان، لكن تنظيف النسخة الخاصة من الصورة يحتاج متابعة.");
    }else{
     const {data:sessionData,error:sessionError}=await db.auth.getSession();
     if(sessionError||!sessionData?.session?.access_token){alert("جلسة الإدارة انتهت. عاود الدخول.");return;}

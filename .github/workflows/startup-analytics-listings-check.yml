@@ -38,6 +38,8 @@ jobs:
         run: deno check supabase/functions/ask-iqdili/index.ts
       - name: Type-check administrative status function
         run: deno check supabase/functions/admin-update-post-status/index.ts
+      - name: Type-check administrative approval function
+        run: deno check supabase/functions/admin-approve-post/index.ts
       - name: Validate startup behavior and inline JavaScript
         run: |
           python3 tests/validate-startup-analytics-and-listings.py
