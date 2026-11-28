@@ -33,4 +33,10 @@ assert "حجز الفنادق" not in overview
 # The question normalizer must collapse whitespace correctly.
 assert re.search(r'replace\(/\\s\+/g, " "\)', overview), "Whitespace normalization is missing."
 
-print("Platform overview contract checks passed.")
+# Time-sensitive answers must use Tunisia-local current date and reject expired timetables.
+assert 'new Intl.DateTimeFormat("en-CA"' in source, "Tunisia-local current date is missing."
+assert "Africa/Tunis" in source, "Tunisia timezone is missing."
+assert "لا تستعمل جدولاً انتهت صلاحيته" in source, "Expired timetable guard is missing."
+assert "لا تسرد أوقاتاً قديمة على أنها صحيحة" in source, "Stale schedule fallback is missing."
+
+print("Platform overview and freshness contract checks passed.")
