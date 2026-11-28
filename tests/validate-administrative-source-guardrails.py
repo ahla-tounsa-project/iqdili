@@ -15,6 +15,7 @@ required = {
     "extracts direct official source URLs": "function extractOfficialSources" in source,
     "restricts source links to Tunisian government domains": 'host.endsWith(".gov.tn")' in source,
     "blocks administrative answers without official links": "isAdministrativeQuestion(question) && sources.length === 0" in source,
+    "detects common administrative wording beyond exact document names": "مضمون|ولادة|شهادة|جنسية|إقامة|تصريح|مطلب" in source,
     "returns structured sources to the frontend": "sourcesLabel:" in source,
     "frontend accepts Ministry of Interior links": "services.interieur.gov.tn" in Path("index.html").read_text(encoding="utf-8"),
 }
