@@ -4,6 +4,8 @@ on:
     branches: ["fix/startup-analytics-retry-current-main"]
     paths:
       - "index.html"
+      - "supabase/functions/**"
+      - "tests/edge-function-source-contracts.py"
       - "tests/validate-startup-analytics-and-listings.py"
       - "tests/validate-groq-error-diagnostics.py"
       - ".github/workflows/startup-analytics-listings-check.yml"
@@ -29,3 +31,4 @@ jobs:
         run: |
           python3 tests/validate-startup-analytics-and-listings.py
           python3 tests/validate-groq-error-diagnostics.py
+          python3 tests/edge-function-source-contracts.py
