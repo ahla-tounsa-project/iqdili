@@ -56,6 +56,12 @@ function objectInfoUrl(url:string,bucket:string,path:string){
  return url+"/storage/v1/object/info/"+bucket+"/"+path.split("/").map(encodeURIComponent).join("/");
 }
 function storageHeaders(key:string){return {apikey:key,Authorization:"Bearer "+key};}
+async function enqueuePendingImageCleanup(url:string,key:string,path:string):Promise<boolean>{
+ const row={bucket_id:"pending-images",object_path:path,attempts:0,next_attempt_at:new Date().toISOString(),last_error:"Approved post private image cleanup failed"};
+ const response=await fetch(url+"/rest/v1/storage_cleanup_queue?on_conflict=bucket_id,object_path",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json","Prefer":"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify([row])});
+ if(!response.ok)console.error("Approved post private image cleanup queue insert failed",response.status);
+ return response.ok;
+}
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
  if(req.method!=="POST")return reply({error:"طريقة الطلب غير مدعومة."},405);
@@ -98,7 +104,16 @@ Deno.serve(async(req:Request)=>{
   const update=await fetch(auth.url+"/rest/v1/"+table+"?id=eq."+encodeURIComponent(String(id))+"&status=eq.pending",{method:"PATCH",headers:{apikey:auth.key,Authorization:"Bearer "+auth.key,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({status:"approved",expires_at:addCalendarMonths(new Date(),3).toISOString()})});
   if(!update.ok){console.error("approval status update failed",update.status,await update.text().catch(()=> ""));return reply({error:"تم تجهيز الصورة لكن لم تتأكد عملية النشر. حدّث القائمة قبل أي محاولة أخرى."},502);}
   const updated=await update.json();if(!Array.isArray(updated)||!updated.length)return reply({error:"الإعلان تبدّلت حالته من قبل. حدّث القائمة."},409);
+  let cleanupPending=false,cleanupQueued=false;
+  if(path){
+   const removed=await fetch(auth.url+"/storage/v1/object/pending-images",{method:"DELETE",headers:{...storageHeaders(auth.key),"Content-Type":"application/json"},body:JSON.stringify({prefixes:[path]})});
+   if(!removed.ok){
+    console.error("Approved post private image removal failed",table,String(id),removed.status);
+    cleanupPending=true;
+    cleanupQueued=await enqueuePendingImageCleanup(auth.url,auth.key,path);
+   }
+  }
   await sendAdminAlert("تم نشر إعلان في أحلى توانسة", `تمت الموافقة على إعلان ونشره.\nالقسم: ${table}\nرقم الإعلان: ${id}\nالعنوان: ${String(row.title || "").slice(0, 120)}`);
-  return reply({ok:true,message:"تمت الموافقة على الإعلان ونشره."});
+  return reply({ok:true,cleanupPending,cleanupQueued,message:cleanupPending?(cleanupQueued?"تمت الموافقة على الإعلان وجدولنا تنظيف النسخة الخاصة من الصورة.":"تمت الموافقة على الإعلان، لكن تنظيف النسخة الخاصة من الصورة يحتاج متابعة من الإدارة."):"تمت الموافقة على الإعلان ونشره."});
  }catch(e){await sendAdminAlert("خطأ تقني في الموافقة على إعلان","تعذّر إكمال عملية الموافقة. راجع سجلات Supabase لمعرفة التفاصيل.");console.error("admin-approve-post error",String(e));return reply({error:"صار خطأ أثناء الموافقة."},500);}
 });
