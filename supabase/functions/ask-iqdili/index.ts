@@ -59,7 +59,7 @@ function extractOfficialSources(answer: string): Array<{ title: string; url: str
 }
 
 function isAdministrativeQuestion(question: string): boolean {
-  return /وثائق|إجراءات|معاليم|معلوم|رسوم|أجل|آجال|شروط|ترخيص|بطاقة التعريف|جواز السفر|رخصة|قانون|إدارة|إداري|استخراج|تجديد|ضياع|شهادة/.test(question);
+  return /وثائق|وثيقة|إجراءات|معاليم|معلوم|رسوم|أجل|آجال|شروط|ترخيص|بطاقة|جواز|رخصة|قانون|إدارة|إداري|استخراج|تجديد|ضياع|فاقد|مضمون|ولادة|شهادة|جنسية|إقامة|تصريح|مطلب|ترسيم|تسجيل|عقد|أداءات|أهلية/.test(question);
 }
 
 
