@@ -1682,12 +1682,7 @@ main>section input[type="file"]::file-selector-button{
 </div>
 <div id="admin-panel" class="hidden">
 <p id="admin-welcome" class="muted"></p>
-<div id="admin-user-management" class="hidden" style="margin:14px 0;padding:14px;border:1px solid #dce7e2;border-radius:14px;background:#fbfdfc">
- <h3 style="margin:0 0 8px">إدارة المستخدمين والمشرفين</h3>
- <p class="muted">كل شخص يسجّل حساب يبقى مستخدم عادي. إنت وحدك تعيّن المشرف أو تنحّيله الصفة.</p>
- <button type="button" id="admin-users-refresh" style="background:#355c7d">تحديث قائمة المسجّلين</button>
- <div id="admin-users-list" style="margin-top:12px"><p class="muted">اضغط تحديث قائمة المسجّلين.</p></div>
- <hr style="border:0;border-top:1px solid #dce7e2;margin:16px 0">
+<div id="admin-audit-panel" class="hidden" style="margin:14px 0;padding:14px;border:1px solid #dce7e2;border-radius:14px;background:#fbfdfc">
  <h3 style="margin:0 0 8px">سجلّ قرارات المراجعة</h3>
  <p class="muted">آخر القرارات: شكون قبل أو رفض أو ألغى نشر إعلان ووقتاش.</p>
  <button type="button" id="admin-audit-refresh" style="background:#718355">تحديث سجلّ المراجعة</button>
@@ -2832,7 +2827,7 @@ async function refreshAdminState(){
   const logged=!!(data&&data.session);
   if(!logged){
    currentAdminIsOwner=false;
-   el("admin-user-management")?.classList.add("hidden");
+   el("admin-audit-panel")?.classList.add("hidden");
    login.classList.remove("hidden");
    panel.classList.add("hidden");
    return;
@@ -2851,12 +2846,9 @@ async function refreshAdminState(){
    return;
   }
   adminMessage("");
-  el("admin-welcome").textContent=currentAdminIsOwner
-    ? "أهلاً بيك، إنت صاحب المشروع وعندك الصلاحيات الكاملة."
-    : "أهلاً بيك في لوحة المشرف. صلاحيتك تقتصر على مراجعة الإعلانات.";
-  const userManagement=el("admin-user-management");
-  userManagement?.classList.toggle("hidden",!currentAdminIsOwner);
-  if(currentAdminIsOwner){await loadAdminUsers();await loadAdminAudit();}
+  el("admin-welcome").textContent="أهلاً بيك، إنت صاحب المشروع وعندك الصلاحيات الكاملة.";
+  el("admin-audit-panel")?.classList.toggle("hidden",!currentAdminIsOwner);
+  if(currentAdminIsOwner){await loadAdminAudit();}
   await renderAdmin();
  }catch(error){
   console.error("Admin authorization check:",error);
@@ -2865,36 +2857,6 @@ async function refreshAdminState(){
   if(host)host.textContent="تعذّر التثبت من صلاحية الإدارة. تثبّت من الاتصال وعاود الدخول.";
   adminMessage("ما نجّمش نتحقق من صلاحية الإدارة حالياً.");
   throw error;
- }
-}
-async function loadAdminUsers(){
- const host=el("admin-users-list");
- if(!host||!currentAdminIsOwner)return;
- host.innerHTML='<p class="muted">جاري تحميل الحسابات المسجّلة...</p>';
- try{
-  const [{data,error},{data:currentData,error:currentError}]=await Promise.all([
-   db.rpc("admin_list_users"),
-   db.auth.getUser()
-  ]);
-  if(error)throw error;
-  if(currentError)throw currentError;
-  const users=Array.isArray(data)?data:[];
-  const currentUserId=currentData?.user?.id;
-  if(!users.length){host.innerHTML='<p class="muted">ما فماش حسابات مسجّلة حالياً.</p>';return;}
-  host.innerHTML=users.map(user=>{
-   const isOwner=user.user_id===currentUserId;
-   const role=isOwner ? "صاحب المشروع" : (user.is_moderator ? "مشرف" : "مستخدم عادي");
-   const created=user.created_at ? new Date(user.created_at).toLocaleDateString() : "";
-   const action=isOwner
-    ? '<span class="muted">حساب صاحب المشروع محمي ولا يمكن تغيير صفته.</span>'
-    : user.is_moderator
-      ? '<button type="button" data-admin-role-user="1" data-user-id="'+adminEscape(user.user_id)+'" data-make="false" style="background:#a34b4b">إلغاء صفة المشرف</button>'
-      : '<button type="button" data-admin-role-user="1" data-user-id="'+adminEscape(user.user_id)+'" data-make="true" style="background:#355c7d">تعيينه مشرف</button>';
-   return '<div class="entry" style="margin:8px 0"><b>'+adminEscape(user.email||"بريد غير متوفر")+'</b><p class="muted" style="margin:4px 0"><span>تاريخ التسجيل:</span> '+adminEscape(created)+' | <span>الصفة:</span> '+role+'</p>'+action+'</div>';
-  }).join("");
- }catch(error){
-  console.error("Admin users list:",error);
-  host.textContent="تعذّر تحميل الحسابات. تثبّت من الصلاحيات والاتصال.";
  }
 }
 async function loadAdminAudit(){
@@ -2916,28 +2878,6 @@ async function loadAdminAudit(){
   host.textContent="تعذّر تحميل سجلّ المراجعة.";
  }
 }
-document.addEventListener("click",async event=>{
- const refresh=event.target.closest("#admin-users-refresh");
- if(refresh){await loadAdminUsers();return;}
- const auditRefresh=event.target.closest("#admin-audit-refresh");
- if(auditRefresh){await loadAdminAudit();return;}
- const button=event.target.closest("[data-admin-role-user]");
- if(!button||!currentAdminIsOwner)return;
- const userId=button.dataset.userId,make=button.dataset.make==="true";
- if(!userId)return;
- if(!window.confirm(make?"متأكد تحب تعيّن الحساب هذا مشرف؟":"متأكد تحب تنحّي صفة المشرف من الحساب هذا؟"))return;
- button.disabled=true;
- try{
-  const {error}=await db.rpc("admin_set_moderator",{p_user_id:userId,p_make_moderator:make});
-  if(error)throw error;
-  await loadAdminUsers();
-  alert(make?"تم تعيين المشرف.":"تم إلغاء صفة المشرف.");
- }catch(error){
-  console.error("Moderator role update:",error);
-  alert("ما نجّمش نبدّل الصلاحية. عاود التحديث وتثبّت من الاتصال.");
-  button.disabled=false;
- }
-});
 function memberMessage(message){const node=el("member-message");if(node)node.textContent=message;}
 const memberStatusLabel=status=>({pending:"في انتظار مراجعة الإدارة",approved:"منشور للعموم",rejected:"مرفوض",unpublished:"توقّف نشره"})[status]||status||"غير معروف";
 async function refreshMemberState(){
@@ -3403,7 +3343,6 @@ if ("serviceWorker" in navigator) {
  // Dictionnaire complémentaire : interface, formulaires, solidarité, compte et administration.
  Object.assign(translations, {
   "توقيت تونس": "Heure de Tunisie",
-  "إدارة المستخدمين والمشرفين": "Gestion des utilisateurs et modérateurs",
   "سجلّ قرارات المراجعة": "Historique des décisions de modération",
   "آخر القرارات: شكون قبل أو رفض أو ألغى نشر إعلان ووقتاش.": "Dernières décisions : qui a accepté, refusé ou dépublié une annonce et à quel moment.",
   "تحديث سجلّ المراجعة": "Actualiser l’historique",
@@ -3415,11 +3354,9 @@ if ("serviceWorker" in navigator) {
   "إلغاء النشر": "Dépublication",
   "تعذّر تحميل سجلّ المراجعة.": "Impossible de charger l’historique.",
 
-  "كل شخص يسجّل حساب يبقى مستخدم عادي. إنت وحدك تعيّن المشرف أو تنحّيله الصفة.": "Chaque nouvel inscrit reste un utilisateur ordinaire. Vous seul pouvez nommer ou retirer un modérateur.",
   "تحديث قائمة المسجّلين": "Actualiser la liste des inscrits",
   "جاري تحميل الحسابات المسجّلة...": "Chargement des comptes inscrits...",
   "ما فماش حسابات مسجّلة حالياً.": "Aucun compte inscrit pour le moment.",
-  "مشرف": "Modérateur",
   "صاحب المشروع": "Propriétaire du projet",
   "حساب صاحب المشروع محمي ولا يمكن تغيير صفته.": "Le compte du propriétaire est protégé et son rôle ne peut pas être modifié.",
   "تاريخ التسجيل:": "Date d’inscription :",
@@ -3427,16 +3364,9 @@ if ("serviceWorker" in navigator) {
 
   "مستخدم عادي": "Utilisateur ordinaire",
   "تاريخ التسجيل: ": "Date d’inscription : ",
-  "إلغاء صفة المشرف": "Retirer le rôle de modérateur",
-  "تعيينه مشرف": "Nommer modérateur",
   "أهلاً بيك، إنت صاحب المشروع وعندك الصلاحيات الكاملة.": "Bienvenue, vous êtes le propriétaire du projet et disposez de tous les droits.",
-  "أهلاً بيك في لوحة المشرف. صلاحيتك تقتصر على مراجعة الإعلانات.": "Bienvenue dans le panneau du modérateur. Vos droits se limitent à la modération des annonces.",
   "الحذف النهائي متاح لصاحب المشروع فقط.": "La suppression définitive est réservée au propriétaire du projet.",
   "تعذّر تحميل الحسابات. تثبّت من الصلاحيات والاتصال.": "Impossible de charger les comptes. Vérifiez les autorisations et la connexion.",
-  "متأكد تحب تعيّن الحساب هذا مشرف؟": "Confirmez-vous la nomination de ce compte comme modérateur ?",
-  "متأكد تحب تنحّي صفة المشرف من الحساب هذا؟": "Confirmez-vous le retrait du rôle de modérateur de ce compte ?",
-  "تم تعيين المشرف.": "Le modérateur a été nommé.",
-  "تم إلغاء صفة المشرف.": "Le rôle de modérateur a été retiré.",
   "ما نجّمش نبدّل الصلاحية. عاود التحديث وتثبّت من الاتصال.": "Impossible de modifier le rôle. Actualisez et vérifiez la connexion.",
   "خدماتك وفرصتك وعقارك في بلاصة وحدة": "Vos services, vos opportunités et vos biens au même endroit",
   "الخدمات والمشاوير": "Services et courses",
