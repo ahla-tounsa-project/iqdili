@@ -12,6 +12,11 @@ required = {
     "prevents treating residence proof as nationality proof": "لا تقل إن شهادة إقامة تثبت الجنسية" in source,
     "requires source links beside requirements": "ضع بجانب كل مجموعة من الشروط رابط الصفحة الرسمية" in source,
     "requires uncertainty disclosure when official evidence is unavailable": "لم تتمكن من تأكيده" in source,
+    "extracts direct official source URLs": "function extractOfficialSources" in source,
+    "restricts source links to Tunisian government domains": 'host.endsWith(".gov.tn")' in source,
+    "blocks administrative answers without official links": "isAdministrativeQuestion(question) && sources.length === 0" in source,
+    "returns structured sources to the frontend": "sourcesLabel:" in source,
+    "frontend accepts Ministry of Interior links": "services.interieur.gov.tn" in Path("index.html").read_text(encoding="utf-8"),
 }
 for name, passed in required.items():
     print(("PASS" if passed else "FAIL") + ": " + name)
