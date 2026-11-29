@@ -37,7 +37,19 @@ export function hasFreshPasswordAuthentication(
   const latest = entries[0];
   const latestTimestamp = latest.timestamp as number;
   if (entries.length > 1 && entries[1].timestamp === latestTimestamp) return false;
-  if (latest.method !== "password") return false;
   if (latestTimestamp > nowSeconds) return false;
-  return nowSeconds - latestTimestamp <= FRESH_PASSWORD_WINDOW_SECONDS;
+  if (nowSeconds - latestTimestamp > FRESH_PASSWORD_WINDOW_SECONDS) return false;
+
+  // A TOTP event may immediately follow a password event during an MFA login.
+  // Accept that sequence only when both independently timestamped events are fresh.
+  const passwordEntry = latest.method === "password"
+    ? latest
+    : latest.method === "totp" && entries[1]?.method === "password"
+    ? entries[1]
+    : undefined;
+  if (!passwordEntry) return false;
+
+  const passwordTimestamp = passwordEntry.timestamp as number;
+  if (passwordTimestamp > nowSeconds) return false;
+  return nowSeconds - passwordTimestamp <= FRESH_PASSWORD_WINDOW_SECONDS;
 }
