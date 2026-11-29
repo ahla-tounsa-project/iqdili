@@ -230,6 +230,19 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // Remove account-linked signup notification events as well; this table has no
+    // foreign key to auth.users, so deleting the Auth user would leave orphaned IDs.
+    const removeNotificationEvents = await api(
+      url,
+      serviceKey,
+      "/rest/v1/admin_notification_events?user_id=eq." + encodeURIComponent(user.id),
+      { method: "DELETE", headers: { "Prefer": "return=minimal" } },
+    );
+    if (!removeNotificationEvents.ok) {
+      console.error("Account notification cleanup failed", removeNotificationEvents.status);
+      return reply({ error: "تم تنظيف الإعلانات، لكن تعذّر حذف سجل إشعار الحساب. عاود المحاولة أو تواصل مع الإدارة." }, 502);
+    }
+
     const deleteUser = await fetch(url + "/auth/v1/admin/users/" + encodeURIComponent(user.id), {
       method: "DELETE",
       headers: { "apikey": serviceKey, "Authorization": "Bearer " + serviceKey },
