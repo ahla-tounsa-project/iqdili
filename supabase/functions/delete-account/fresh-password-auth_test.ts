@@ -22,6 +22,11 @@ Deno.test("rejects future timestamps", () => {
   assertEquals(hasFreshPasswordAuthentication({ amr: [{ method: "password", timestamp: now + 1 }] }, now), false);
 });
 
+Deno.test("rejects string-only AMR because it has no verifiable authentication timestamp", () => {
+  assertEquals(hasFreshPasswordAuthentication({ amr: ["password"] }, now), false);
+  assertEquals(hasFreshPasswordAuthentication({ amr: ["oauth", "password"] }, now), false);
+});
+
 Deno.test("rejects missing or malformed AMR", () => {
   assertEquals(hasFreshPasswordAuthentication({}, now), false);
   assertEquals(hasFreshPasswordAuthentication({ amr: [{ method: "password", timestamp: "1800000000" }] }, now), false);
