@@ -13,21 +13,27 @@ export function hasFreshPasswordAuthentication(
   const amr = claims.amr;
   if (!Array.isArray(amr) || amr.length === 0) return false;
 
-  const validEntries = (amr as AmrEntry[]).filter((entry) =>
-    entry !== null &&
-    typeof entry === "object" &&
-    typeof entry.timestamp === "number" &&
-    Number.isSafeInteger(entry.timestamp) &&
-    entry.timestamp >= 0 &&
-    typeof entry.method === "string"
-  );
+  const entries = amr as AmrEntry[];
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (
+      entry === null ||
+      typeof entry !== "object" ||
+      typeof entry.method !== "string" ||
+      typeof entry.timestamp !== "number" ||
+      !Number.isSafeInteger(entry.timestamp) ||
+      entry.timestamp < 0
+    ) return false;
 
-  if (validEntries.length !== amr.length) return false;
+    // Supabase documents AMR entries as newest-first. Reject malformed ordering
+    // rather than guessing which authentication event should be trusted.
+    if (i > 0 && entries[i - 1].timestamp! < entry.timestamp) return false;
+  }
 
-  const latestTimestamp = Math.max(...validEntries.map((entry) => entry.timestamp as number));
+  const latest = entries[0];
+  const latestTimestamp = latest.timestamp as number;
+  if (entries.length > 1 && entries[1].timestamp === latestTimestamp) return false;
+  if (latest.method !== "password") return false;
   if (latestTimestamp > nowSeconds) return false;
-  if (nowSeconds - latestTimestamp > FRESH_PASSWORD_WINDOW_SECONDS) return false;
-
-  const latestEntries = validEntries.filter((entry) => entry.timestamp === latestTimestamp);
-  return latestEntries.length > 0 && latestEntries.every((entry) => entry.method === "password");
+  return nowSeconds - latestTimestamp <= FRESH_PASSWORD_WINDOW_SECONDS;
 }
