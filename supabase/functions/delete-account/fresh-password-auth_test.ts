@@ -13,8 +13,8 @@ Deno.test("rejects password authentication older than five minutes", () => {
 
 Deno.test("rejects a newer non-password method", () => {
   assertEquals(hasFreshPasswordAuthentication({ amr: [
-    { method: "password", timestamp: now - 20 },
     { method: "oauth", timestamp: now - 5 },
+    { method: "password", timestamp: now - 20 },
   ] }, now), false);
 });
 
@@ -30,6 +30,13 @@ Deno.test("rejects missing or malformed AMR", () => {
 Deno.test("rejects ties containing a non-password method", () => {
   assertEquals(hasFreshPasswordAuthentication({ amr: [
     { method: "password", timestamp: now - 5 },
+    { method: "oauth", timestamp: now - 5 },
+  ] }, now), false);
+});
+
+Deno.test("rejects AMR entries that are not ordered newest-first", () => {
+  assertEquals(hasFreshPasswordAuthentication({ amr: [
+    { method: "password", timestamp: now - 20 },
     { method: "oauth", timestamp: now - 5 },
   ] }, now), false);
 });
