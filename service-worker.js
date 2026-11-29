@@ -1,12 +1,15 @@
-const CACHE_NAME = "ahla-tounsa-shell-v168";
+const CACHE_NAME = "ahla-tounsa-shell-v169";
 const APP_ROOT = "/iqdili/";
 const INDEX_URL = APP_ROOT + "index.html";
-// Keep only files confirmed to exist in the repository. A missing URL in
-// cache.addAll() rejects the entire install and can leave the PWA offline shell unusable.
+// These PNG icons are generated from app-icon.svg in the Pages build before upload.
+// Keep every required offline asset in the cache shell to avoid a partial install.
 const APP_SHELL = [
   APP_ROOT,
   INDEX_URL,
   APP_ROOT + "app-icon.svg",
+  APP_ROOT + "app-icon-180.png",
+  APP_ROOT + "app-icon-192.png",
+  APP_ROOT + "app-icon-512.png",
   APP_ROOT + "home-youthful-palette.css?v=2",
   APP_ROOT + "manifest.webmanifest",
   APP_ROOT + "privacy.html",
