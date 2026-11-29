@@ -11,10 +11,32 @@ Deno.test("rejects password authentication older than five minutes", () => {
   assertEquals(hasFreshPasswordAuthentication({ amr: [{ method: "password", timestamp: now - 301 }] }, now), false);
 });
 
-Deno.test("rejects a newer non-password method", () => {
+Deno.test("rejects a newer non-password primary method", () => {
   assertEquals(hasFreshPasswordAuthentication({ amr: [
     { method: "oauth", timestamp: now - 5 },
     { method: "password", timestamp: now - 20 },
+  ] }, now), false);
+});
+
+Deno.test("accepts fresh password followed by fresh TOTP MFA", () => {
+  assertEquals(hasFreshPasswordAuthentication({ amr: [
+    { method: "totp", timestamp: now - 5 },
+    { method: "password", timestamp: now - 20 },
+  ] }, now), true);
+});
+
+Deno.test("rejects TOTP when its password event is stale", () => {
+  assertEquals(hasFreshPasswordAuthentication({ amr: [
+    { method: "totp", timestamp: now - 5 },
+    { method: "password", timestamp: now - 301 },
+  ] }, now), false);
+});
+
+Deno.test("rejects TOTP without an immediately preceding password event", () => {
+  assertEquals(hasFreshPasswordAuthentication({ amr: [
+    { method: "totp", timestamp: now - 5 },
+    { method: "oauth", timestamp: now - 20 },
+    { method: "password", timestamp: now - 30 },
   ] }, now), false);
 });
 
