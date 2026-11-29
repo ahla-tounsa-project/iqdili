@@ -1,0 +1,35 @@
+import { assertEquals } from "jsr:@std/assert@1";
+import { hasFreshPasswordAuthentication } from "./fresh-password-auth.ts";
+
+const now = 1_800_000_000;
+
+Deno.test("accepts a recent password authentication", () => {
+  assertEquals(hasFreshPasswordAuthentication({ amr: [{ method: "password", timestamp: now - 60 }] }, now), true);
+});
+
+Deno.test("rejects password authentication older than five minutes", () => {
+  assertEquals(hasFreshPasswordAuthentication({ amr: [{ method: "password", timestamp: now - 301 }] }, now), false);
+});
+
+Deno.test("rejects a newer non-password method", () => {
+  assertEquals(hasFreshPasswordAuthentication({ amr: [
+    { method: "password", timestamp: now - 20 },
+    { method: "oauth", timestamp: now - 5 },
+  ] }, now), false);
+});
+
+Deno.test("rejects future timestamps", () => {
+  assertEquals(hasFreshPasswordAuthentication({ amr: [{ method: "password", timestamp: now + 1 }] }, now), false);
+});
+
+Deno.test("rejects missing or malformed AMR", () => {
+  assertEquals(hasFreshPasswordAuthentication({}, now), false);
+  assertEquals(hasFreshPasswordAuthentication({ amr: [{ method: "password", timestamp: "1800000000" }] }, now), false);
+});
+
+Deno.test("rejects ties containing a non-password method", () => {
+  assertEquals(hasFreshPasswordAuthentication({ amr: [
+    { method: "password", timestamp: now - 5 },
+    { method: "oauth", timestamp: now - 5 },
+  ] }, now), false);
+});
