@@ -4,7 +4,7 @@ import { hasFreshPasswordAuthentication } from "./fresh-password-auth.ts";
 
 const ALLOWED_ORIGINS = new Set(["https://ahla-tounsa-project.github.io"]);
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://ahla-tounsa-project.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
