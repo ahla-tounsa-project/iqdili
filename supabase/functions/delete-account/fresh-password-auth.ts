@@ -27,7 +27,11 @@ export function hasFreshPasswordAuthentication(
 
     // Supabase documents AMR entries as newest-first. Reject malformed ordering
     // rather than guessing which authentication event should be trusted.
-    if (i > 0 && entries[i - 1].timestamp! < entry.timestamp) return false;
+    if (i > 0) {
+      const previousTimestamp = entries[i - 1].timestamp as number;
+      const currentTimestamp = entry.timestamp as number;
+      if (previousTimestamp < currentTimestamp) return false;
+    }
   }
 
   const latest = entries[0];
