@@ -31,7 +31,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
           mkdir -p _site
-          cp index.html privacy.html terms.html delete-account.html download.html 404.html manifest.webmanifest service-worker.js app-icon.svg home-youthful-palette.css _site/
+          cp index.html privacy.html terms.html delete-account.html download.html 404.html manifest.webmanifest service-worker.js app-icon.svg og-image.svg home-youthful-palette.css _site/
           # Keep obsolete database-connection wording out of every published HTML page.
           if grep -nF 'النشر السحابي يتطلب اتصالاً بقاعدة البيانات.' _site/*.html; then
             echo "Obsolete database-connection wording found in public HTML."
@@ -44,9 +44,12 @@ jobs:
           rsvg-convert -w 180 -h 180 app-icon.svg -o _site/app-icon-180.png
           rsvg-convert -w 192 -h 192 app-icon.svg -o _site/app-icon-192.png
           rsvg-convert -w 512 -h 512 app-icon.svg -o _site/app-icon-512.png
+          rsvg-convert -w 1200 -h 630 og-image.svg -o _site/og-image.png
           test -s _site/app-icon-180.png
           test -s _site/app-icon-192.png
           test -s _site/app-icon-512.png
+          test -s _site/og-image.png
+          grep -q 'og-image.png' index.html
           grep -q 'app-icon-180.png' index.html
           grep -q 'app-icon-192.png' manifest.webmanifest
           grep -q 'app-icon-512.png' manifest.webmanifest
@@ -77,6 +80,22 @@ jobs:
           apple_icon = Path("_site") / Path(match.group(1)).name
           if not apple_icon.is_file() or apple_icon.stat().st_size == 0:
               raise SystemExit("Apple touch icon is missing from deployment")
+
+          canonical = re.search(r"""<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)""", html)
+          if not canonical or canonical.group(1) != "https://ahla-tounsa-project.github.io/iqdili/":
+              raise SystemExit("Missing or incorrect canonical URL")
+          og_image = re.search(r"""<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)""", html)
+          if not og_image:
+              raise SystemExit("Missing Open Graph image metadata")
+          og_file = Path("_site") / Path(og_image.group(1)).name
+          if not og_file.is_file() or og_file.stat().st_size == 0:
+              raise SystemExit("Open Graph image is missing from deployment")
+          og_data = og_file.read_bytes()
+          if og_data[:8] != bytes([137, 80, 78, 71, 13, 10, 26, 10]):
+              raise SystemExit("Open Graph image is not a valid PNG")
+          og_width, og_height = struct.unpack(">II", og_data[16:24])
+          if (og_width, og_height) != (1200, 630):
+              raise SystemExit(f"Incorrect Open Graph image dimensions: {og_width}x{og_height}")
 
           shell = Path("service-worker.js").read_text(encoding="utf-8")
           for filename in ("app-icon-180.png", "app-icon-192.png", "app-icon-512.png"):
