@@ -10,7 +10,7 @@ required = {
     "rejects search snippets as sufficient evidence": "لا تعتبر صفحات التجميع أو المدونات أو مقتطفات محرك البحث مصدراً رسمياً" in source,
     "forbids guessing missing administrative details": "لا تضعه ضمن قائمة الوثائق المطلوبة" in source,
     "prevents treating residence proof as nationality proof": "لا تقل إن شهادة إقامة تثبت الجنسية" in source,
-    "requires source links beside requirements": "ضع بجانب كل مجموعة من الشروط رابط الصفحة الرسمية" in source,
+    "keeps source verification internal unless requested": "تحقق داخلياً من كل شرط" in source and "لا تعرض روابط أو أسماء المصادر للمستخدم إلا إذا طلبها صراحة" in source,
     "requires uncertainty disclosure when official evidence is unavailable": "لم تتمكن من تأكيده" in source,
 }
 for name, passed in required.items():
