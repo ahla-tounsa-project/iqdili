@@ -731,6 +731,7 @@ main>section input[type="file"]::file-selector-button{
 <button type="button" data-page="market" onclick="if(window.show){window.show('market');} return false;">السوق</button>
 <button type="button" data-page="good" onclick="if(window.show){window.show('good');} return false;">باب الخير ❤️</button>
 <button type="button" data-page="guide" onclick="if(window.show){window.show('guide');} return false;">الدليل التونسي 🧭</button>
+<button type="button" data-page="tourism" onclick="if(window.show){window.show('tourism');} return false;">السياحة 🇹🇳</button>
 <button type="button" data-page="ask" onclick="if(window.show){window.show('ask');} return false;">اسأل أحلى توانسة</button>
 <button type="button" data-page="saved" onclick="if(window.show){window.show('saved');} return false;">المنشورات الحية</button>
 <button type="button" data-page="cv" onclick="if(window.show){window.show('cv');} return false;">CV من أجل الخير</button>
@@ -1638,6 +1639,23 @@ main>section input[type="file"]::file-selector-button{
 
 </section>
 
+<section id="tourism" class="hidden">
+<div class="box">
+<h2>🇹🇳 السياحة في تونس – اكتشف بلادنا</h2>
+<p>اكتشف وجهات وتجارب سياحية من الشمال للجنوب: تاريخ وثقافة، طبيعة وشواطئ، جزر، مطاعم وإقامة. أحلى توانسة منصة تونسية جامعة، والاقتراحات تتوسع لتشمل الولايات الـ24.</p>
+<div class="cards good-topics">
+<div class="card"><div class="icon"><img src="https://images.unsplash.com/photo-1569949381669-ecf31ae8e613?auto=format&amp;fit=crop&amp;w=640&amp;h=420&amp;q=82" alt="معالم تاريخية وثقافية في تونس" loading="lazy" decoding="async"></div><h3>🏛️ تاريخ وثقافة</h3><p>مواقع أثرية، متاحف، مدن عتيقة وتراث تونسي.</p></div>
+<div class="card"><div class="icon"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&amp;fit=crop&amp;w=640&amp;h=420&amp;q=82" alt="طبيعة ومناظر تونسية" loading="lazy" decoding="async"></div><h3>🌿 طبيعة ومغامرة</h3><p>جبال وغابات ومحميات ومسالك لاكتشاف الطبيعة.</p></div>
+<div class="card"><div class="icon"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=640&amp;h=420&amp;q=82" alt="شاطئ وجزر" loading="lazy" decoding="async"></div><h3>🏖️ شواطئ وجزر</h3><p>سواحل وجزر وفضاءات للراحة والاستمتاع بالبحر.</p></div>
+<div class="card"><div class="icon"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&amp;fit=crop&amp;w=640&amp;h=420&amp;q=82" alt="مأكولات وتجارب محلية" loading="lazy" decoding="async"></div><h3>🍽️ المذاقات المحلية</h3><p>مطاعم وأكلات وتجارب من المطبخ التونسي.</p></div>
+<div class="card"><div class="icon"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&amp;fit=crop&amp;w=640&amp;h=420&amp;q=82" alt="إقامة وضيافة" loading="lazy" decoding="async"></div><h3>🛏️ إقامة وضيافة</h3><p>نزل ودور ضيافة ومبيت وخيارات إقامة متنوعة.</p></div>
+<div class="card"><div class="icon"><img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&amp;fit=crop&amp;w=640&amp;h=420&amp;q=82" alt="مدن تونسية" loading="lazy" decoding="async"></div><h3>🧭 جولات واكتشاف المدن</h3><p>أفكار لزيارة المدن والجهات والتعرف على خصوصية كل منطقة.</p></div>
+</div>
+<p class="note">ملاحظة: الصور للتوضيح، وليست صوراً موثقة لكل وجهة. تثبّت من التوقيت والأسعار والحجز مباشرة مع الجهة المعنية قبل التنقل.</p>
+<button type="button" data-page="guide" onclick="if(window.show){window.show('guide');} return false;">افتح الدليل التونسي واكتشف الأماكن حسب الولاية</button>
+</div>
+</section>
+
 <section id="ask" class="hidden"><div class="box"><h2>اسأل أحلى توانسة</h2><label for="q">اكتب سؤالك</label><textarea id="q" maxlength="1000" aria-describedby="ask-help"></textarea><p id="ask-help" class="muted">اكتب سؤالك باختصار، إلى 1000 حرف. المساعد يستعمل الذكاء الاصطناعي والبحث على الويب للإجابة. تنجم تصير أخطاء؛ تثبّت من المصادر الرسمية في المعلومات المهمة.</p><p class="muted">تنبيه للخصوصية: نص سؤالك يُرسل إلى خدمة Groq الخارجية لتوليد الإجابة والبحث؛ ما تكتبش كلمات مرور أو أرقام وثائق أو معلومات شخصية حساسة.</p><div id="ask-turnstile" aria-hidden="true" style="height:0;overflow:hidden"></div><p class="muted">الحماية الآمنة تخدم تلقائياً في الخلفية؛ إذا لزم الأمر فقط، Cloudflare يطلب تحقق إضافي.</p><button type="button" id="ask-button" style="margin-top:10px">إرسال</button><p id="answer" class="hidden" aria-live="polite" style="background:#e3f3ef;padding:10px;border-radius:8px;margin-top:10px"></p></div></section>
 
 <section id="saved" class="hidden"><div class="box">
@@ -1818,7 +1836,7 @@ function combinedRegion(cityId,governorateId){
 
 
 function show(id){
-const allowed=["home","services","jobs","realty","market","good","guide","cv","ask","saved","account","admin","reset-password"];
+const allowed=["home","services","jobs","realty","market","good","guide","tourism","cv","ask","saved","account","admin","reset-password"];
 if(!allowed.includes(id)) return;
 allowed.forEach(name=>{const section=el(name);if(section)section.classList.toggle("hidden",name!==id)});
 recordSitePageView(id);
