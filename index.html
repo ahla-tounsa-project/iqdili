@@ -2074,7 +2074,7 @@ function notifyRecentConfirmedSignup(session){
 let pendingSitePageViews=[];
 function recordSitePageView(pageId){
  if(!pageId||pageId==="admin"||pageId==="reset-password")return;
- const allowed=["home","services","jobs","realty","market","good","guide","cv","ask","saved","account"];
+ const allowed=["home","services","jobs","realty","market","good","guide","tourism","cv","ask","saved","account"];
  if(!allowed.includes(pageId))return;
  if(!db){
   if(pendingSitePageViews.length<20)pendingSitePageViews.push(pageId);
