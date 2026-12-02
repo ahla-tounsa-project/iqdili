@@ -9,6 +9,8 @@ on:
       - "tests/validate-startup-analytics-and-listings.py"
       - "tests/validate-groq-error-diagnostics.py"
       - "tests/validate-administrative-source-guardrails.py"
+      - "tests/ask-source-links.test.ts"
+      - "supabase/functions/ask-iqdili/source-links.ts"
       - ".github/workflows/startup-analytics-listings-check.yml"
   pull_request:
     branches: ["main"]
@@ -45,4 +47,5 @@ jobs:
           python3 tests/validate-startup-analytics-and-listings.py
           python3 tests/validate-groq-error-diagnostics.py
           python3 tests/validate-administrative-source-guardrails.py
+          deno test --allow-read tests/ask-source-links.test.ts
           python3 tests/edge-function-source-contracts.py
