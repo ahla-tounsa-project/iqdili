@@ -350,11 +350,15 @@ input::placeholder,textarea::placeholder{color:#8492a1;opacity:1}
   .cards .card p{font-size:13px;line-height:1.6}
   .cards .card button{width:100%;min-width:0;min-height:42px;padding:8px 9px;font-size:14px}
    .good-topics{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #guide .guide-category-grid,#guide .guide-places{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-  #guide .guide-category-grid .card,#guide .guide-places .card{padding:9px 6px;border-radius:12px}
+  /* إصلاح تجاوز العرض الأفقي في الدليل على الهواتف */
+  #guide{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+  #guide .box,#guide .row,#guide .guide-category-grid,#guide .guide-places{width:100%;max-width:100%;min-width:0}
+  #guide .row>*{flex:1 1 100%;min-width:0;max-width:100%}
+  #guide .guide-category-grid,#guide .guide-places{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #guide .guide-category-grid .card,#guide .guide-places .card{min-width:0;max-width:100%;padding:10px 7px;border-radius:12px}
   #guide .guide-category-grid .icon,#guide .guide-places .icon{width:42px;height:42px;border-radius:11px}
-  #guide .guide-category-grid h3,#guide .guide-places h3{font-size:12px;line-height:1.35}
-  #guide .guide-category-grid p,#guide .guide-places p,#guide .guide-places a{font-size:10px;line-height:1.4}
+  #guide .guide-category-grid h3,#guide .guide-places h3{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+  #guide .guide-category-grid p,#guide .guide-places p,#guide .guide-places a{max-width:100%;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
   .good-topics details.card{min-height:0}
   .row{display:block}
   .row>*{margin-bottom:8px}
