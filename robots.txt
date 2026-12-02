@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ahla-tounsa-project.github.io/iqdili/sitemap.xml
