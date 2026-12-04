@@ -2314,9 +2314,15 @@ async function prepareImageForUpload(file){
    bitmap=await new Promise((resolve,reject)=>{
     const image=new Image();
     image.onload=()=>resolve(image);
-    image.onerror=()=>reject(new Error("تعذّر فتح الصورة في المتصفح. جرّب صورة أخرى من الاستوديو."));
+    image.onerror=()=>reject(new Error("تعذّر فتح الصورة في المتصفح."));
     image.src=imageUrl;
+   }).catch(()=>{
+    // إذا تعذّر فكّ صورة قياسية، نبعث الأصل كما هو بدل تعطيل الإعلان.
+    // خدمة الاستقبال تتحقق من النوع الحقيقي والحجم والتوقيع قبل التخزين.
+    if(["image/jpeg","image/png","image/webp"].includes(file.type)&&file.size>0&&file.size<=3145728)return null;
+    throw new Error("الصيغة هاذي ما نجّمش المتصفح يجهّزها. جرّب JPG أو PNG أو WebP.");
    });
+   if(!bitmap)return file;
   }
   const width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;
   if(!width||!height)throw new Error("الصورة ما نجّمش نقرأ أبعادها. جرّب صورة أخرى.");
