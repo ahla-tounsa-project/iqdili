@@ -670,17 +670,6 @@ $$;
 revoke all on function public.delete_post_and_activate_storage_cleanup(text, bigint, uuid, boolean, jsonb, jsonb) from public, anon, authenticated;
 grant execute on function public.delete_post_and_activate_storage_cleanup(text, bigint, uuid, boolean, jsonb, jsonb) to service_role;
 
-  ),
-  status text not null default 'staged' check (status in ('staged','pending','processing','completed','dead_letter')),
-  attempts integer not null default 0 check (attempts >= 0),
-  last_error text,
-  lease_until timestamptz,
-  lease_token uuid,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  completed_at timestamptz,
-  unique (bucket, object_path)
-);
 
 create index if not exists storage_cleanup_jobs_pending_idx
   on public.storage_cleanup_jobs (updated_at, id)
