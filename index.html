@@ -28,6 +28,7 @@
 
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script defer src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 
 
 
@@ -766,7 +767,7 @@ main>section input[type="file"]::file-selector-button{
 <p>حضّر سيرتك الذاتية بالعربية أو الفرنسية، مجاناً ومن غير حساب.</p>
 <p class="note">🔒 خصوصيتك: المعلومات اللي تعمّرها تستعمل فقط لصناعة سيرتك الذاتية في جهازك. ما تتبعثش لقاعدة بيانات أحلى توانسة وما تتخزّنش عندنا. كي تسكّر الصفحة تنجم تضيع المعلومات، لذلك حمّل نسخة PDF قبل ما تخرج.</p>
 <div class="row"><div><label for="cv-template">اختار تصميم السيرة الذاتية</label><select id="cv-template"><option value="modern">حديث واحترافي</option><option value="classic">كلاسيكي ورسمي</option><option value="simple">بسيط ومناسب لأنظمة الانتداب ATS</option></select></div><div><label for="cv-language">لغة السيرة الذاتية</label><select id="cv-language"><option value="fr">Français</option><option value="ar">العربية</option></select></div><div><label for="cv-name">الاسم واللقب *</label><input id="cv-name" maxlength="100" autocomplete="name" placeholder="اسمك ولقبك" aria-describedby="cv-name-error" aria-invalid="false"><p id="cv-name-error" class="muted" role="alert" aria-live="assertive" hidden style="color:#b42318;font-weight:700;margin:6px 0 0">اكتب الاسم واللقب أولاً.</p></div></div>
-<div class="row"><div><label for="cv-job">الوظيفة المطلوبة</label><input id="cv-job" maxlength="100" placeholder="مثال: عامل إنتاج / مساعد إداري"></div><div><label for="cv-city">المدينة</label><input id="cv-city" maxlength="80" placeholder="صفاقس"></div></div>
+<div class="row"><div><label for="cv-job">الوظيفة المطلوبة</label><input id="cv-job" maxlength="100" placeholder="مثال: عامل إنتاج / مساعد إداري"></div><div><label for="cv-city">المدينة</label><input id="cv-city" maxlength="80" placeholder="المدينة أو المنطقة"></div></div>
 <div class="row"><div><label for="cv-phone">الهاتف (اختياري)</label><input id="cv-phone" type="tel" maxlength="25" autocomplete="tel"></div><div><label for="cv-email">البريد الإلكتروني (اختياري)</label><input id="cv-email" type="email" maxlength="120" autocomplete="email"></div></div>
 <div class="row"><div><label for="cv-photo">صورة شخصية (اختيارية)</label><input id="cv-photo" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG أو PNG أو WebP، حتى 2 ميغابايت. الصورة تبقى في جهازك.</small></div><div><label for="cv-link">LinkedIn أو رابط مهني (اختياري)</label><input id="cv-link" type="url" maxlength="180" placeholder="https://..."></div></div><label for="cv-summary">نبذة قصيرة عنك</label><textarea id="cv-summary" maxlength="700" placeholder="مثال: شخص جدي ومنظم، نحب نتعلم ونخدم ضمن فريق..."></textarea>
 <button type="button" id="cv-suggest-summary" style="background:#28745f;margin:8px 0 14px">✨ اقترحلي نبذة مهنية حسب معلوماتي</button><small class="muted">الاقتراح يعتمد كان على المعلومات اللي كتبتها. ما يخترعش خبرة ولا شهادات، وتنجم تبدّلو قبل تحضير الـ CV.</small>
@@ -810,9 +811,9 @@ main>section input[type="file"]::file-selector-button{
 <h2>نشر طلب خدمة</h2><div class="box">
 <label for="st">نوع الخدمة</label><select id="st"><option>مشوار أو توصيل</option><option>بحث عن معلومة</option><option>موعد أو إجراء</option><option>البحث عن حرفي أو فني</option><option>استشارة أو مساعدة</option><option>أخرى</option></select>
 <label for="sd">التفاصيل</label><textarea id="sd" maxlength="1400" aria-describedby="service-description-help"></textarea><p id="service-description-help" class="muted">حتى 1400 حرف؛ نزيدوا وقت الخدمة آلياً في الطلب.</p>
-<div class="row"><div><label for="sa">المدينة أو المنطقة</label><input id="sa" value="صفاقس" maxlength="80" autocomplete="address-level2"></div><div><label for="sw">الوقت المناسب</label><input id="sw" maxlength="40" placeholder="مثال: صباحاً أو بعد الظهر"></div></div>
+<div class="row"><div><label for="sa">المدينة أو المنطقة</label><input id="sa" value="" placeholder="اكتب المدينة أو المنطقة" maxlength="80" autocomplete="address-level2"></div><div><label for="sw">الوقت المناسب</label><input id="sw" maxlength="40" placeholder="مثال: صباحاً أو بعد الظهر"></div></div>
 <label for="sg">الولاية</label><select id="sg" required></select>
-<label for="simage">صورة الخدمة (اختيارية، تتجهّز وحدها مهما كان حجمها)</label><input id="simage" type="file" accept="image/*"><div id="simage-preview" class="muted" aria-live="polite"></div><label for="sc">رقم الهاتف</label><input id="sc" type="tel" inputmode="tel" autocomplete="tel" placeholder="أدخل رقم هاتفك" maxlength="20"><small class="muted">نثبتوا من صيغة الرقم فقط؛ ما نأكدوش ملكيته برسالة SMS.</small><label><input id="spublic" type="checkbox"> نسمح بإظهار رقمي للعموم مع الإعلان للاتصال بي</label>
+<label for="simage">صورة الخدمة (اختيارية، تتجهّز وحدها مهما كان حجمها)</label><input id="simage" type="file" accept="image/*,.heic,.heif"><div id="simage-preview" class="muted" aria-live="polite"></div><label for="sc">رقم الهاتف</label><input id="sc" type="tel" inputmode="tel" autocomplete="tel" placeholder="أدخل رقم هاتفك" maxlength="20"><small class="muted">نثبتوا من صيغة الرقم فقط؛ ما نأكدوش ملكيته برسالة SMS.</small><label><input id="spublic" type="checkbox"> نسمح بإظهار رقمي للعموم مع الإعلان للاتصال بي</label>
 
 <div id="turnstile-services" class="turnstile-slot" style="margin-top:12px"></div>
 <button type="button" class="send" data-table="services" style="margin-top:15px">حفظ الطلب</button>
@@ -832,9 +833,9 @@ main>section input[type="file"]::file-selector-button{
 <div id="job-form" class="hidden"><div class="box"><h3>نشر إعلان عمل</h3>
 <label for="jk">نوع الإعلان</label><select id="jk"><option>نبحث عن عمل</option><option>عرض انتداب</option><option>تربص أو تكوين</option></select>
 <label for="jt">المهنة أو الوظيفة</label><input id="jt" maxlength="100">
-<div class="row"><div><label for="ja">المدينة أو المنطقة</label><input id="ja" value="صفاقس" maxlength="80"></div><div><label for="jn">نوع العمل</label><select id="jn"><option>قار</option><option>مؤقت</option><option>يومي</option><option>عن بعد</option><option>تربص</option></select></div></div>
+<div class="row"><div><label for="ja">المدينة أو المنطقة</label><input id="ja" value="" placeholder="اكتب المدينة أو المنطقة" maxlength="80"></div><div><label for="jn">نوع العمل</label><select id="jn"><option>قار</option><option>مؤقت</option><option>يومي</option><option>عن بعد</option><option>تربص</option></select></div></div>
 <label for="jg">الولاية</label><select id="jg" required></select>
-<label for="ji">التفاصيل والأجر</label><textarea id="ji" maxlength="1500"></textarea><label for="jimage">صورة الإعلان (اختيارية، تتجهّز وحدها مهما كان حجمها)</label><input id="jimage" type="file" accept="image/*"><div id="jimage-preview" class="muted" aria-live="polite"></div><label for="jc">رقم الهاتف</label><input id="jc" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="أدخل رقم هاتفك"><small class="muted">نثبتوا من صيغة الرقم فقط؛ ما نأكدوش ملكيته برسالة SMS.</small><label><input id="jpublic" type="checkbox"> نسمح بإظهار رقمي للعموم مع الإعلان للاتصال بي</label>
+<label for="ji">التفاصيل والأجر</label><textarea id="ji" maxlength="1500"></textarea><label for="jimage">صورة الإعلان (اختيارية، تتجهّز وحدها مهما كان حجمها)</label><input id="jimage" type="file" accept="image/*,.heic,.heif"><div id="jimage-preview" class="muted" aria-live="polite"></div><label for="jc">رقم الهاتف</label><input id="jc" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="أدخل رقم هاتفك"><small class="muted">نثبتوا من صيغة الرقم فقط؛ ما نأكدوش ملكيته برسالة SMS.</small><label><input id="jpublic" type="checkbox"> نسمح بإظهار رقمي للعموم مع الإعلان للاتصال بي</label>
 
 <div id="turnstile-jobs" class="turnstile-slot" style="margin-top:12px"></div>
 <button type="button" class="send" data-table="jobs">حفظ الإعلان</button><button type="button" data-close-form="job-form" style="background:#647875">إغلاق الاستمارة</button></div></div></section>
@@ -861,10 +862,10 @@ main>section input[type="file"]::file-selector-button{
 <div id="realty-form" class="hidden"><div class="box"><h3>نشر إعلان عقاري</h3>
 <label for="rt">نوع العملية</label><select id="rt"><option>نبحث عن كراء</option><option>نبحث عن شراء</option><option>عرض كراء</option><option>عرض بيع</option></select>
 <label for="rp">نوع العقار</label><select id="rp"><option>دار</option><option>شقة</option><option>استوديو</option><option>محل تجاري</option><option>مكتب</option><option>مستودع</option><option>أرض</option><option>مقر شركة</option><option>عقار آخر</option></select>
-<div class="row"><div><label for="ra">المدينة أو المنطقة</label><input id="ra" value="صفاقس" maxlength="80"></div><div><label for="r_price">السعر بالدينار</label><input id="r_price" type="number" min="0" step="any"></div></div>
+<div class="row"><div><label for="ra">المدينة أو المنطقة</label><input id="ra" value="" placeholder="اكتب المدينة أو المنطقة" maxlength="80"></div><div><label for="r_price">السعر بالدينار</label><input id="r_price" type="number" min="0" step="any"></div></div>
 <div class="row"><div><label for="size">المساحة م²</label><input id="size" type="number" min="0" step="any"></div><div><label for="rooms">عدد الغرف</label><input id="rooms" type="number" min="0" step="1"></div></div>
 <label for="rg">الولاية</label><select id="rg" required></select>
-<label for="ri">الوصف</label><textarea id="ri" maxlength="1500"></textarea><label for="rimage">صور العقار (اختيارية، تتجهّز وحدها مهما كان حجمها)</label><input id="rimage" type="file" accept="image/*"><div id="rimage-preview" class="muted" aria-live="polite"></div><label for="rc">رقم الهاتف</label><input id="rc" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="أدخل رقم هاتفك"><small class="muted">نثبتوا من صيغة الرقم فقط؛ ما نأكدوش ملكيته برسالة SMS.</small><label><input id="rpublic" type="checkbox"> نسمح بإظهار رقمي للعموم مع الإعلان للاتصال بي</label>
+<label for="ri">الوصف</label><textarea id="ri" maxlength="1500"></textarea><label for="rimage">صور العقار (اختيارية، تتجهّز وحدها مهما كان حجمها)</label><input id="rimage" type="file" accept="image/*,.heic,.heif"><div id="rimage-preview" class="muted" aria-live="polite"></div><label for="rc">رقم الهاتف</label><input id="rc" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="أدخل رقم هاتفك"><small class="muted">نثبتوا من صيغة الرقم فقط؛ ما نأكدوش ملكيته برسالة SMS.</small><label><input id="rpublic" type="checkbox"> نسمح بإظهار رقمي للعموم مع الإعلان للاتصال بي</label>
 
 <div id="turnstile-realty" class="turnstile-slot" style="margin-top:12px"></div>
 <button type="button" class="send" data-table="realty">حفظ الطلب أو الإعلان</button><button type="button" data-close-form="realty-form" style="background:#647875">إغلاق الاستمارة</button></div></div></section>
@@ -877,7 +878,7 @@ main>section input[type="file"]::file-selector-button{
 <div id="market-form" class="hidden"><div class="box"><h3>نشر إعلان في السوق</h3>
 <label for="mt">نوع الإعلان</label><select id="mt"><option>عرض للبيع</option><option>نبحث عن منتج</option><option>عرض للتبادل</option></select>
 <label for="mc">صنف المنتج</label><select id="mc"><option>ملابس وأحذية</option><option>إلكترونيات وهواتف</option><option>أثاث وتجهيزات منزلية</option><option>سيارات ووسائل نقل</option><option>مواد غذائية</option><option>أدوات ومعدات</option><option>عقارات وأراضي</option><option>حيوانات ومواشي</option><option>أخرى</option></select>
-<label for="mn">اسم المنتج</label><input id="mn" maxlength="100"><label for="mimage">صورة المنتج (اختيارية، تتجهّز وحدها مهما كان حجمها)</label><input id="mimage" type="file" accept="image/*"><div id="mimage-preview" class="muted" aria-live="polite"></div><label for="mp">السعر بالدينار</label><input id="mp" type="number" min="0" step="any"><label for="ma">المدينة أو المنطقة</label><input id="ma" value="صفاقس" maxlength="80"><label for="mg">الولاية</label><select id="mg" required></select><label for="md">الوصف</label><textarea id="md" maxlength="1500"></textarea><label for="mphone">رقم التواصل</label><input id="mphone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="أدخل رقم هاتفك"><small class="muted">نثبتوا من صيغة الرقم فقط؛ ما نأكدوش ملكيته برسالة SMS.</small><label><input id="mpublic" type="checkbox"> نسمح بإظهار رقمي للعموم مع الإعلان للاتصال بي</label>
+<label for="mn">اسم المنتج</label><input id="mn" maxlength="100"><label for="mimage">صورة المنتج (اختيارية، تتجهّز وحدها مهما كان حجمها)</label><input id="mimage" type="file" accept="image/*,.heic,.heif"><div id="mimage-preview" class="muted" aria-live="polite"></div><label for="mp">السعر بالدينار</label><input id="mp" type="number" min="0" step="any"><label for="ma">المدينة أو المنطقة</label><input id="ma" value="" placeholder="اكتب المدينة أو المنطقة" maxlength="80"><label for="mg">الولاية</label><select id="mg" required></select><label for="md">الوصف</label><textarea id="md" maxlength="1500"></textarea><label for="mphone">رقم التواصل</label><input id="mphone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="أدخل رقم هاتفك"><small class="muted">نثبتوا من صيغة الرقم فقط؛ ما نأكدوش ملكيته برسالة SMS.</small><label><input id="mpublic" type="checkbox"> نسمح بإظهار رقمي للعموم مع الإعلان للاتصال بي</label>
 
 <div id="turnstile-market" class="turnstile-slot" style="margin-top:12px"></div>
 <button type="button" class="send" data-table="market">إرسال الإعلان</button><button type="button" data-close-form="market-form" style="background:#647875">إغلاق الاستمارة</button></div></div></section>
@@ -2301,16 +2302,30 @@ function resetTurnstile(table){
  }
 }
 
+function isHeicImageFile(file){
+ return !!file&&(/image\/(heic|heif)/i.test(file.type||"")||/\.(heic|heif)$/i.test(file.name||""));
+}
 async function prepareImageForUpload(file){
  if(!file)return null;
- if(!file.type||!file.type.startsWith("image/"))throw new Error("الملف المختار موش صورة.");
+ if((!file.type||!file.type.startsWith("image/"))&&!isHeicImageFile(file))throw new Error("الملف المختار موش صورة.");
+ if(file.size>20*1024*1024)throw new Error("حجم الصورة الأصلية كبير برشا. اختار صورة أقل من 20 ميغابايت.");
+ let sourceFile=file;
+ if(isHeicImageFile(file)){
+  if(typeof window.heic2any!=="function")throw new Error("تحويل صور HEIC يحتاج اتصال بالإنترنت. عاود المحاولة بعد ما تتثبت من الاتصال.");
+  let converted;
+  try{converted=await window.heic2any({blob:file,toType:"image/jpeg",quality:0.9});}
+  catch(error){throw new Error("ما نجّمش نحوّل صورة HEIC. جرّب تصديرها JPG من الهاتف أو عاود المحاولة.");}
+  const convertedBlob=Array.isArray(converted)?converted[0]:converted;
+  if(!(convertedBlob instanceof Blob)||!convertedBlob.size)throw new Error("تحويل صورة HEIC ما كملش. جرّب صورة أخرى.");
+  sourceFile=new File([convertedBlob],(file.name||"image").replace(/\.(heic|heif)$/i,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+ }
  let bitmap=null,imageUrl=null;
  try{
   try{
    if(typeof createImageBitmap!=="function")throw new Error("createImageBitmap unavailable");
-   bitmap=await createImageBitmap(file);
+   bitmap=await createImageBitmap(sourceFile);
   }catch(error){
-   imageUrl=URL.createObjectURL(file);
+   imageUrl=URL.createObjectURL(sourceFile);
    bitmap=await new Promise((resolve,reject)=>{
     const image=new Image();
     image.onload=()=>resolve(image);
@@ -2319,10 +2334,10 @@ async function prepareImageForUpload(file){
    }).catch(()=>{
     // إذا تعذّر فكّ صورة قياسية، نبعث الأصل كما هو بدل تعطيل الإعلان.
     // خدمة الاستقبال تتحقق من النوع الحقيقي والحجم والتوقيع قبل التخزين.
-    if(["image/jpeg","image/png","image/webp"].includes(file.type)&&file.size>0&&file.size<=3145728)return null;
+    if(["image/jpeg","image/png","image/webp"].includes(sourceFile.type)&&sourceFile.size>0&&sourceFile.size<=3145728)return null;
     throw new Error("الصيغة هاذي ما نجّمش المتصفح يجهّزها. جرّب JPG أو PNG أو WebP.");
    });
-   if(!bitmap)return file;
+   if(!bitmap)return sourceFile;
   }
   const width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;
   if(!width||!height)throw new Error("الصورة ما نجّمش نقرأ أبعادها. جرّب صورة أخرى.");
@@ -2423,8 +2438,8 @@ alert("وصل الإعلان للإدارة للمراجعة. يظهر للنا�
 required.forEach(id=>{if(el(id))el(id).value="";});
 ["sd","ji","ri","md","sc","jc","rc","mphone","mp","r_price","size","rooms","sw"].forEach(id=>{if(el(id))el(id).value="";});
 ["sd","ji","ri","md","q","jt","mn"].forEach(id=>{const field=el(id),counter=el("counter-"+id);if(field&&counter)counter.textContent=field.value.length+" / "+field.maxLength+" حرف";});
-["sa","ja","ra","ma"].forEach(id=>{if(el(id))el(id).value="صفاقس";});
-["sg","jg","rg","mg"].forEach(id=>{if(el(id))el(id).value="صفاقس";});
+["sa","ja","ra","ma"].forEach(id=>{if(el(id))el(id).value="";});
+["sg","jg","rg","mg"].forEach(id=>{if(el(id))el(id).value="";});
 ["spublic","jpublic","rpublic","mpublic"].forEach(id=>{if(el(id))el(id).checked=false;});
 clearImagePreviewUrl("mimage");
 if(marketImageInput)marketImageInput.value="";
@@ -2466,7 +2481,11 @@ function setupImagePreview(inputId){
   clearImagePreviewUrl(inputId);
   const file=input.files&&input.files[0];
   if(!file){preview.textContent="";return;}
-  if(!file.type||!file.type.startsWith("image/")){input.value="";preview.textContent="اختار ملف صورة من التلفون.";return;}
+  if((!file.type||!file.type.startsWith("image/"))&&!isHeicImageFile(file)){input.value="";preview.textContent="اختار ملف صورة من التلفون.";return;}
+  if(isHeicImageFile(file)){
+   preview.textContent="تم اختيار صورة HEIC. سيتم تحويلها تلقائياً عند إرسال الإعلان.";
+   return;
+  }
   const localUrl=URL.createObjectURL(file);
   imagePreviewUrls[inputId]=localUrl;
   preview.innerHTML='<img src="'+localUrl+'" alt="معاينة الصورة المختارة" style="display:block;max-width:180px;max-height:140px;object-fit:contain;border-radius:10px;margin-top:8px">';
@@ -2480,9 +2499,13 @@ if(marketImageInput){
   const file=marketImageInput.files&&marketImageInput.files[0],preview=el("mimage-preview");
   if(!preview)return;
   if(!file){preview.textContent="";return;}
-  if(!file.type||!file.type.startsWith("image/")){
+  if((!file.type||!file.type.startsWith("image/"))&&!isHeicImageFile(file)){
    marketImageInput.value="";
    preview.textContent="اختار ملف صورة من التلفون.";
+   return;
+  }
+  if(isHeicImageFile(file)){
+   preview.textContent="تم اختيار صورة HEIC. سيتم تحويلها تلقائياً عند إرسال الإعلان.";
    return;
   }
   const localUrl=URL.createObjectURL(file);
@@ -2634,7 +2657,7 @@ function filterListing(inputId,listId){
 const TUNISIA_GOVERNORATES=["تونس","أريانة","بن عروس","منوبة","نابل","زغوان","بنزرت","باجة","جندوبة","الكاف","سليانة","سوسة","المنستير","المهدية","القيروان","القصرين","سيدي بوزيد","صفاقس","قابس","مدنين","تطاوين","قفصة","توزر","قبلي"];
 function setupGovernorateControls(){
  const controls=[
-  ["sg","اختر الولاية","صفاقس"],["jg","اختر الولاية","صفاقس"],["rg","اختر الولاية","صفاقس"],["mg","اختر الولاية","صفاقس"],
+  ["sg","اختر الولاية",""],["jg","اختر الولاية",""],["rg","اختر الولاية",""],["mg","اختر الولاية",""],
   ["services-governorate-filter","كل الولايات",""],["jobs-governorate-filter","كل الولايات",""],["realty-governorate-filter","كل الولايات",""],["market-governorate-filter","كل الولايات",""]
  ];
  controls.forEach(([id,firstLabel,defaultValue])=>{
