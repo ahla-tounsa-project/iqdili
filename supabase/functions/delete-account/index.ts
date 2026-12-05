@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // Keep administrator accounts intact so the platform cannot lose its only owner.
-    for (const roleTable of ["admins"]) {
+    for (const roleTable of ["admins", "staff_roles"]) {
       const roleCheck = await api(
         url,
         serviceKey,
@@ -191,6 +191,20 @@ Deno.serve(async (req: Request) => {
       pathsByTable[table.name] = [...new Set(paths)];
     }
 
+    // Remove account-linked signup notification events as well; this table has no
+    // foreign key to auth.users. Do this before deleting posts so a failure here
+    // cannot leave the user with their listings already removed.
+    const removeNotificationEvents = await api(
+      url,
+      serviceKey,
+      "/rest/v1/admin_notification_events?user_id=eq." + encodeURIComponent(user.id),
+      { method: "DELETE", headers: { "Prefer": "return=minimal" } },
+    );
+    if (!removeNotificationEvents.ok) {
+      console.error("Account notification cleanup failed", removeNotificationEvents.status);
+      return reply({ error: "تعذّر حذف سجل إشعار الحساب. لم يتم حذف الإعلانات أو الصور أو الحساب؛ عاود المحاولة." }, 502);
+    }
+
     // Remove the user's four categories of posts. Retrying is safe if a later step fails.
     for (const table of tables) {
       const removeRows = await api(
@@ -228,19 +242,6 @@ Deno.serve(async (req: Request) => {
           }
         }
       }
-    }
-
-    // Remove account-linked signup notification events as well; this table has no
-    // foreign key to auth.users, so deleting the Auth user would leave orphaned IDs.
-    const removeNotificationEvents = await api(
-      url,
-      serviceKey,
-      "/rest/v1/admin_notification_events?user_id=eq." + encodeURIComponent(user.id),
-      { method: "DELETE", headers: { "Prefer": "return=minimal" } },
-    );
-    if (!removeNotificationEvents.ok) {
-      console.error("Account notification cleanup failed", removeNotificationEvents.status);
-      return reply({ error: "تم تنظيف الإعلانات، لكن تعذّر حذف سجل إشعار الحساب. عاود المحاولة أو تواصل مع الإدارة." }, 502);
     }
 
     const deleteUser = await fetch(url + "/auth/v1/admin/users/" + encodeURIComponent(user.id), {
