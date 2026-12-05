@@ -49,8 +49,8 @@ assert 'storage_cleanup_queue' in rejection, "admin-update-post-status: failed i
 # Account deletion must retain the explicit confirmation and admin-account protection.
 account = sources["delete-account"]
 assert 'body.confirm !== "DELETE"' in account, "delete-account: explicit confirmation guard missing"
-assert 'for (const roleTable of ["admins"])' in account, "delete-account: admin protection check missing"
-assert '"staff_roles"' not in account, "delete-account: removed staff_roles table must not be referenced"
+assert 'for (const roleTable of ["admins", "staff_roles"])' in account, "delete-account: admin and staff role protection checks missing"
+assert account.index("/rest/v1/admin_notification_events") < account.index("// Remove the user's four categories of posts."), "delete-account: notification cleanup must happen before post deletion"
 
 # Public submission, image upload, and AI requests must verify Turnstile
 # against the current Pages hostname; the obsolete hostname is not accepted.

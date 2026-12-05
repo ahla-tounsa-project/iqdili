@@ -1,8 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.119.2";
+import { hasFreshPasswordAuthentication } from "./fresh-password-auth.ts";
 
 const ALLOWED_ORIGINS = new Set(["https://ahla-tounsa-project.github.io"]);
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://ahla-tounsa-project.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -75,13 +77,34 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "تعذّر التثبت من الحساب." }, 401);
     }
 
+    // Verify the bearer JWT cryptographically, then require a recent password
+    // authentication recorded by Supabase Auth (never trust client-supplied times).
+    const authClient = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { data: claimsData, error: claimsError } = await authClient.auth.getClaims(
+      authorization.slice("Bearer ".length),
+    );
+    const claims = claimsData?.claims as Record<string, unknown> | undefined;
+    if (
+      claimsError ||
+      !claims ||
+      claims.sub !== user.id ||
+      !hasFreshPasswordAuthentication(claims)
+    ) {
+      return reply({
+        error: "يلزم إعادة تأكيد كلمة المرور قبل حذف الحساب. أعد تسجيل الدخول بكلمة المرور وحاول مجدداً.",
+        code: "FRESH_PASSWORD_REQUIRED",
+      }, 401);
+    }
+
     const body = await req.json().catch(() => null);
     if (!body || body.confirm !== "DELETE") {
       return reply({ error: "تأكيد الحذف غير صحيح." }, 400);
     }
 
     // Keep administrator accounts intact so the platform cannot lose its only owner.
-    for (const roleTable of ["admins"]) {
+    for (const roleTable of ["admins", "staff_roles"]) {
       const roleCheck = await api(
         url,
         serviceKey,
@@ -166,6 +189,20 @@ Deno.serve(async (req: Request) => {
         }
       }
       pathsByTable[table.name] = [...new Set(paths)];
+    }
+
+    // Remove account-linked signup notification events as well; this table has no
+    // foreign key to auth.users. Do this before deleting posts so a failure here
+    // cannot leave the user with their listings already removed.
+    const removeNotificationEvents = await api(
+      url,
+      serviceKey,
+      "/rest/v1/admin_notification_events?user_id=eq." + encodeURIComponent(user.id),
+      { method: "DELETE", headers: { "Prefer": "return=minimal" } },
+    );
+    if (!removeNotificationEvents.ok) {
+      console.error("Account notification cleanup failed", removeNotificationEvents.status);
+      return reply({ error: "تعذّر حذف سجل إشعار الحساب. لم يتم حذف الإعلانات أو الصور أو الحساب؛ عاود المحاولة." }, 502);
     }
 
     // Remove the user's four categories of posts. Retrying is safe if a later step fails.
