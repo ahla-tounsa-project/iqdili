@@ -15,6 +15,7 @@ on:
     branches: ["main"]
     paths:
       - "index.html"
+      - "data/curated-content.json"
       - "supabase/functions/**"
       - "tests/edge-function-source-contracts.py"
       - "tests/validate-startup-analytics-and-listings.py"
