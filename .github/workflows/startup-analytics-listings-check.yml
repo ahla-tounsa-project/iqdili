@@ -4,6 +4,7 @@ on:
     branches: ["main", "fix/startup-analytics-retry-current-main"]
     paths:
       - "index.html"
+      - "data/curated-content.json"
       - "supabase/functions/**"
       - "tests/edge-function-source-contracts.py"
       - "tests/validate-startup-analytics-and-listings.py"
@@ -14,6 +15,7 @@ on:
     branches: ["main"]
     paths:
       - "index.html"
+      - "data/curated-content.json"
       - "supabase/functions/**"
       - "tests/edge-function-source-contracts.py"
       - "tests/validate-startup-analytics-and-listings.py"
@@ -40,6 +42,8 @@ jobs:
         run: deno check supabase/functions/admin-update-post-status/index.ts
       - name: Type-check administrative approval function
         run: deno check supabase/functions/admin-approve-post/index.ts
+      - name: Validate curated content JSON
+        run: python3 -m json.tool data/curated-content.json >/dev/null
       - name: Validate startup behavior and inline JavaScript
         run: |
           python3 tests/validate-startup-analytics-and-listings.py
