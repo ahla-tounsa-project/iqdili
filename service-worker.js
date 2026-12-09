@@ -1,4 +1,4 @@
-const CACHE_NAME = "ahla-tounsa-shell-v169";
+const CACHE_NAME = "ahla-tounsa-shell-v170";
 const APP_ROOT = "/iqdili/";
 const INDEX_URL = APP_ROOT + "index.html";
 // These PNG icons are generated from app-icon.svg in the Pages build before upload.
@@ -12,6 +12,7 @@ const APP_SHELL = [
   APP_ROOT + "app-icon-512.png",
   APP_ROOT + "home-youthful-palette.css?v=2",
   APP_ROOT + "manifest.webmanifest",
+  APP_ROOT + "data/curated-content.json",
   APP_ROOT + "privacy.html",
   APP_ROOT + "delete-account.html",
   APP_ROOT + "terms.html",
@@ -41,6 +42,21 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(APP_ROOT)) return;
+
+  // Curated public content: prefer the latest network copy, but keep a valid
+  // cached copy available when the network is unavailable.
+  if (url.pathname === APP_ROOT + "data/curated-content.json") {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response && response.ok && response.type === "basic") {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
+        }
+        return response;
+      }).catch(async () => (await caches.match(request)) || Response.error())
+    );
+    return;
+  }
 
   const isHomeDocument =
     url.pathname === APP_ROOT ||
