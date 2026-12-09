@@ -221,6 +221,16 @@ p{overflow-wrap:anywhere}
   border-color:#dcecea;border-right:5px solid var(--brand);box-shadow:none;
 }
 #home>.box:first-child h2{margin-top:0;color:#173f50;font-size:clamp(26px,3.5vw,34px)}
+.curated-block{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.curated-block>h3{margin:4px 0 8px;color:#173f50;font-size:19px}
+.curated-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.curated-card{min-width:0;padding:15px;border:1px solid #dce8e8;border-right:4px solid #0d9488;border-radius:14px;background:#fbfdfd;overflow-wrap:anywhere}
+.curated-card h4{margin:0 0 7px;color:#174657;font-size:17px;line-height:1.5}
+.curated-card p{margin:7px 0;color:#526779;font-size:14px;line-height:1.75}
+.curated-card .curated-meta{color:#365c62;font-weight:700}
+.curated-card small{display:block;margin:8px 0;color:#718096;font-size:12px}
+.curated-card a{display:inline-flex;margin-top:7px;padding:7px 12px;border-radius:9px;background:#e8f4f2;color:#086b65;text-decoration:none;font-weight:700;font-size:14px}
+@media(max-width:699px){.curated-grid{grid-template-columns:1fr}.curated-card{padding:13px}}
 .cards{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   align-items:stretch;gap:15px;
@@ -797,6 +807,7 @@ main>section input[type="file"]::file-selector-button{
 <p>هنا تلقى طلبات الخدمات المنشورة والمقبولة. الطلبات اللي مازالت في المراجعة أو المرفوضة ما تظهرش للعموم.</p>
 <label for="public-services-search">🔎 فتّش في طلبات الخدمات</label><input id="public-services-search" maxlength="100" type="search" placeholder="اكتب نوع الخدمة أو المنطقة..." aria-label="البحث في الخدمات المنشورة"><label for="services-governorate-filter">الولاية</label><select id="services-governorate-filter" aria-label="تصفية الخدمات حسب الولاية"></select>
 <div id="public-services-list" aria-live="polite"><p class="muted">جاري تحميل الخدمات...</p></div>
+<div class="curated-block"><h3>دليل خدمات ومهنيين من مصادر موثوقة</h3><p class="muted">روابط خارجية رسمية؛ تثبّت من بيانات مقدم الخدمة قبل الاتفاق.</p><div id="curated-services-list"></div></div>
 
 
 
@@ -825,6 +836,7 @@ main>section input[type="file"]::file-selector-button{
 <div class="box"><p>هنا تلقى عروض الانتداب وفرص العمل المنشورة والمقبولة. الإعلانات المعلّقة أو المرفوضة ما تظهرش للعموم.</p>
 <label for="public-jobs-search">🔎 فتّش في فرص العمل</label><input id="public-jobs-search" maxlength="100" type="search" placeholder="اكتب المهنة أو المنطقة..."><label for="jobs-governorate-filter">الولاية</label><select id="jobs-governorate-filter" aria-label="تصفية فرص العمل حسب الولاية"></select>
 <div id="public-jobs-list" aria-live="polite"><p class="muted">جاري تحميل فرص العمل...</p></div>
+<div class="curated-block"><h3>عروض انتداب مختارة من مصادر خارجية</h3><p class="muted">الإعلانات تبقى عند مواقع التوظيف الأصلية؛ تثبّت من استمرار العرض قبل الترشّح.</p><div id="curated-jobs-list"></div></div>
 
 
 </div>
@@ -855,6 +867,7 @@ main>section input[type="file"]::file-selector-button{
 </div>
 <label for="public-realty-search">🔎 فتّش في العقارات</label><input id="public-realty-search" maxlength="100" type="search" placeholder="اكتب نوع العقار أو المنطقة..."><label for="realty-governorate-filter">الولاية</label><select id="realty-governorate-filter" aria-label="تصفية العقارات حسب الولاية"></select>
 <div id="public-realty-list" aria-live="polite"><p class="muted">جاري تحميل العقارات...</p></div>
+<div class="curated-block"><h3>بوابة عروض عقارية خارجية</h3><p class="muted">تصفّح العروض عند المصدر وتثبّت من الملكية والوثائق مباشرة.</p><div id="curated-realty-list"></div></div>
 
 </div>
 <div class="box"><h3>تحب تنشر إعلان عقاري؟</h3><button type="button" data-toggle-form="realty-form">أضف إعلان عقاري</button></div>
@@ -871,6 +884,7 @@ main>section input[type="file"]::file-selector-button{
 
 <section id="market" class="hidden"><h2>🛒 سوق أحلى توانسة المفتوح</h2>
 <div class="box"><p>تصفّح المنتجات والإعلانات المقبولة المنشورة للعموم.</p><label for="market-search">🔎 فتّش في إعلانات السوق</label><input id="market-search" maxlength="100" type="search" placeholder="اكتب اسم منتج أو منطقة..."><label for="market-governorate-filter">الولاية</label><select id="market-governorate-filter" aria-label="تصفية السوق حسب الولاية"></select><div id="market-list" aria-live="polite"><p class="muted">جاري تحميل إعلانات السوق...</p></div>
+<div class="curated-block"><h3>منتوجات مختارة من متاجر تونسية</h3><p class="muted">هذه روابط منتجات من متاجر خارجية، وليست إعلانات باعة مسجّلين في أحلى توانسة. السعر والتوفر يتبدّلوا.</p><div id="curated-products-list"></div></div>
 
 </div>
 <div class="box"><h3>تحب تعرض منتج أو تفتّش على حاجة؟</h3><button type="button" data-toggle-form="market-form">أضف إعلان للسوق</button></div>
@@ -895,6 +909,7 @@ main>section input[type="file"]::file-selector-button{
 <details class="card"><summary><span class="icon"><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&amp;fit=crop&amp;w=240&amp;h=240&amp;q=78" alt="صورة مساعدة على العمل" loading="lazy" decoding="async"></span><h3>مساعدة على العمل</h3><span class="topic-hint">اضغط للتفاصيل</span></summary><p>شارك فرصة شغل واضحة أو عاون شخصاً في إعداد سيرة ذاتية والبحث عن عمل.</p><button type="button" data-page="jobs" onclick="if(window.show){window.show('jobs');} return false;">شوف قسم فرص العمل</button></details>
 <details class="card"><summary><span class="icon"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&amp;fit=crop&amp;w=240&amp;h=240&amp;q=78" alt="صورة مستلزمات ورعاية صحية" loading="lazy" decoding="async"></span><h3>مستلزمات صحية</h3><span class="topic-hint">اضغط للتفاصيل</span></summary><p>وجّه المستلزمات غير الدوائية إلى جهة صحية أو جمعية موثوقة تقبلها وفق الإجراءات المعمول بها.</p><p><strong>مهم:</strong> ما تتداولوش الأدوية بين الأفراد، واستشيروا جهة صحية مختصة.</p></details>
 </div>
+<div class="curated-block"><h3>مبادرات ومراجع للتثبت</h3><div id="curated-good-list"></div></div>
 </div>
 <div class="box">
 <h3>🌱 خطوات بسيطة باش توصل المساعدة لمستحقّها</h3>
@@ -923,6 +938,7 @@ main>section input[type="file"]::file-selector-button{
 <div class="box">
 <h2>🧭 الدليل التونسي – نكتشفوا بلادنا من الشمال للجنوب</h2>
 <p>دليل وطني يشمل الولايات التونسية الـ24 الكل: معالم، طبيعة، مطاعم، مقاهي عائلية، منتزهات وحدائق وإقامة. نضيف أسماء الأماكن وعناوينها بعد التثبت من المعلومات، وما نعرضوش اقتراحات غير مؤكدة كأنها حقائق.</p>
+<div class="curated-block"><h3>مراجع رسمية لاكتشاف الجهات</h3><div id="curated-guide-list"></div></div>
 <div class="cards good-topics guide-category-grid">
 <div class="card"><div class="icon"><img src="https://images.unsplash.com/photo-1569949381669-ecf31ae8e613?auto=format&amp;fit=crop&amp;w=240&amp;h=240&amp;q=78" alt="صورة معلم تاريخي وتراثي" loading="lazy" decoding="async"></div><h3>معالم وثقافة</h3><p>مواقع تاريخية وثقافية ومتاحف ومدن عتيقة.</p></div>
 <div class="card"><div class="icon"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&amp;fit=crop&amp;w=240&amp;h=240&amp;q=78" alt="صورة طبيعة تونسية" loading="lazy" decoding="async"></div><h3>طبيعة وترفيه</h3><p>غابات وجبال وشواطئ وجزر ومحميات.</p></div>
@@ -1653,15 +1669,18 @@ main>section input[type="file"]::file-selector-button{
 <div class="card"><div class="icon"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&amp;fit=crop&amp;w=640&amp;h=420&amp;q=82" alt="إقامة وضيافة" loading="lazy" decoding="async"></div><h3>🛏️ إقامة وضيافة</h3><p>نزل ودور ضيافة ومبيت وخيارات إقامة متنوعة.</p></div>
 <div class="card"><div class="icon"><img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&amp;fit=crop&amp;w=640&amp;h=420&amp;q=82" alt="مدن تونسية" loading="lazy" decoding="async"></div><h3>🧭 جولات واكتشاف المدن</h3><p>أفكار لزيارة المدن والجهات والتعرف على خصوصية كل منطقة.</p></div>
 </div>
+<div class="curated-block"><h3>مصادر سياحية رسمية</h3><div id="curated-tourism-list"></div></div>
 <p class="note">ملاحظة: الصور للتوضيح، وليست صوراً موثقة لكل وجهة. تثبّت من التوقيت والأسعار والحجز مباشرة مع الجهة المعنية قبل التنقل.</p>
 <button type="button" data-page="guide" onclick="if(window.show){window.show('guide');} return false;">افتح الدليل التونسي واكتشف الأماكن حسب الولاية</button>
 </div>
 </section>
 
-<section id="ask" class="hidden"><div class="box"><h2>اسأل أحلى توانسة</h2><label for="q">اكتب سؤالك</label><textarea id="q" maxlength="1000" aria-describedby="ask-help"></textarea><p id="ask-help" class="muted">اكتب سؤالك باختصار، إلى 1000 حرف. المساعد يستعمل الذكاء الاصطناعي والبحث على الويب للإجابة. تنجم تصير أخطاء؛ تثبّت من المصادر الرسمية في المعلومات المهمة.</p><p class="muted">تنبيه للخصوصية: نص سؤالك يُرسل إلى خدمة Groq الخارجية لتوليد الإجابة والبحث؛ ما تكتبش كلمات مرور أو أرقام وثائق أو معلومات شخصية حساسة.</p><div id="ask-turnstile" aria-hidden="true" style="height:0;overflow:hidden"></div><p class="muted">الحماية الآمنة تخدم تلقائياً في الخلفية؛ إذا لزم الأمر فقط، Cloudflare يطلب تحقق إضافي.</p><button type="button" id="ask-button" style="margin-top:10px">إرسال</button><p id="answer" class="hidden" aria-live="polite" style="background:#e3f3ef;padding:10px;border-radius:8px;margin-top:10px"></p></div></section>
+<section id="ask" class="hidden"><div class="box"><h2>اسأل أحلى توانسة</h2><label for="q">اكتب سؤالك</label><textarea id="q" maxlength="1000" aria-describedby="ask-help"></textarea><p id="ask-help" class="muted">اكتب سؤالك باختصار، إلى 1000 حرف. المساعد يستعمل الذكاء الاصطناعي والبحث على الويب للإجابة. تنجم تصير أخطاء؛ تثبّت من المصادر الرسمية في المعلومات المهمة.</p><p class="muted">تنبيه للخصوصية: نص سؤالك يُرسل إلى خدمة Groq الخارجية لتوليد الإجابة والبحث؛ ما تكتبش كلمات مرور أو أرقام وثائق أو معلومات شخصية حساسة.</p><div id="ask-turnstile" aria-hidden="true" style="height:0;overflow:hidden"></div><p class="muted">الحماية الآمنة تخدم تلقائياً في الخلفية؛ إذا لزم الأمر فقط، Cloudflare يطلب تحقق إضافي.</p><button type="button" id="ask-button" style="margin-top:10px">إرسال</button><p id="answer" class="hidden" aria-live="polite" style="background:#e3f3ef;padding:10px;border-radius:8px;margin-top:10px"></p>
+<div class="curated-block"><h3>أسئلة متكررة وإجاباتها</h3><div id="curated-ask-list"></div></div></div></section>
 
 <section id="saved" class="hidden"><div class="box">
-<h2>المنشورات الحية</h2><h3>🔄 طلبات الخدمات</h3><input id="services-search" maxlength="100" type="search" placeholder="فتّش في طلبات الخدمات..." aria-label="البحث في طلبات الخدمات"><div id="sl" aria-live="polite"></div>
+<h2>المنشورات الحية</h2>
+<div class="curated-block"><h3>منشورات ومعلومات مختارة</h3><div id="curated-live-list"></div></div><h3>🔄 طلبات الخدمات</h3><input id="services-search" maxlength="100" type="search" placeholder="فتّش في طلبات الخدمات..." aria-label="البحث في طلبات الخدمات"><div id="sl" aria-live="polite"></div>
 <h3>💼 إعلانات العمل</h3><input id="jobs-search" maxlength="100" type="search" placeholder="فتّش في فرص العمل..." aria-label="البحث في فرص العمل"><div id="jl" aria-live="polite"></div>
 <h3>🏠 العقارات المتوفرة</h3><input id="realty-search" maxlength="100" type="search" placeholder="فتّش في العقارات..." aria-label="البحث في العقارات"><div id="rl" aria-live="polite"></div>
 <h3>🛒 إعلانات السوق</h3><input id="market-live-search" maxlength="100" type="search" placeholder="فتّش في إعلانات السوق..." aria-label="البحث في إعلانات السوق"><div id="market-live" aria-live="polite"></div>
@@ -2222,6 +2241,7 @@ db.auth.getSession().then(({data,error})=>{
 }catch(error){console.error("Supabase connection setup:",error);}
 }
 connect();
+loadCuratedContent();
 // The SDK must never block the page UI. Retry when either the SDK itself or
 // the page finishes loading; async CDN loading can complete after window.load.
 const supabaseSdkScript=document.querySelector('script[src*="supabase-js"]');
@@ -2527,6 +2547,40 @@ document.addEventListener("click",async event=>{
  }catch(error){if(error&&error.name!=="AbortError")button.textContent="تعذّرت المشاركة";}
  finally{window.setTimeout(()=>{button.disabled=false;button.textContent=original;},2200);}
 });
+
+function renderCuratedItems(id,items,updatedAt){
+ const target=el(id);if(!target)return;
+ if(!Array.isArray(items)||!items.length){target.innerHTML='<p class="muted">سيتم إضافة محتوى موثّق قريباً.</p>';return;}
+ target.innerHTML='<div class="curated-grid">'+items.map(item=>{
+  const meta=Array.isArray(item.meta)&&item.meta.length?'<p class="curated-meta">'+item.meta.map(value=>safe(value)).join(' · ')+'</p>':'';
+  const description=item.description?'<p>'+safe(item.description)+'</p>':'';
+  const source=item.source?'<small>المصدر: '+safe(item.source)+(updatedAt?' · آخر تثبّت: '+safe(updatedAt):'')+'</small>':'';
+  const url=typeof item.url==='string'&&/^https:\/\//i.test(item.url)?item.url:'';
+  const link=url?'<a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">'+safe(item.cta||'افتح المصدر')+'</a>':'';
+  return '<article class="curated-card"><h4>'+safe(item.title||'معلومة')+'</h4>'+meta+description+source+link+'</article>';
+ }).join('')+'</div>';
+}
+async function loadCuratedContent(){
+ const ids=['curated-jobs-list','curated-products-list','curated-realty-list','curated-services-list','curated-good-list','curated-guide-list','curated-tourism-list','curated-live-list','curated-ask-list'];
+ try{
+  const response=await fetch('./data/curated-content.json',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  renderCuratedItems('curated-jobs-list',data.jobs,data.updatedAt);
+  renderCuratedItems('curated-products-list',data.products,data.updatedAt);
+  renderCuratedItems('curated-realty-list',data.realty,data.updatedAt);
+  renderCuratedItems('curated-services-list',data.services,data.updatedAt);
+  renderCuratedItems('curated-good-list',data.good,data.updatedAt);
+  renderCuratedItems('curated-guide-list',data.guide,data.updatedAt);
+  renderCuratedItems('curated-tourism-list',data.tourism,data.updatedAt);
+  renderCuratedItems('curated-live-list',data.live,data.updatedAt);
+  renderCuratedItems('curated-ask-list',data.ask,data.updatedAt);
+ }catch(error){
+  console.warn('Curated content load:',error);
+  ids.forEach(id=>{const target=el(id);if(target)target.innerHTML='<p class="muted">المحتوى المختار غير متاح حالياً. عاود المحاولة بعد قليل.</p>';});
+ }
+}
+
 function listingLoadError(message){
  return '<p class="muted">'+safe(message)+'</p><button type="button" data-retry-public-data style="margin:8px 0 14px">↻ إعادة المحاولة</button>';
 }
