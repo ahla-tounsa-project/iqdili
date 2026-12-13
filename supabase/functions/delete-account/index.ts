@@ -1,8 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.119.2";
+import { hasFreshPasswordAuthentication } from "./fresh-password-auth.ts";
 
 const ALLOWED_ORIGINS = new Set(["https://ahla-tounsa-project.github.io"]);
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://ahla-tounsa-project.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -73,6 +75,27 @@ Deno.serve(async (req: Request) => {
     const user = await userResponse.json().catch(() => ({}));
     if (typeof user.id !== "string" || !/^[0-9a-f-]{36}$/i.test(user.id)) {
       return reply({ error: "تعذّر التثبت من الحساب." }, 401);
+    }
+
+    // Verify the bearer JWT cryptographically, then require a recent password
+    // authentication recorded by Supabase Auth (never trust client-supplied times).
+    const authClient = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { data: claimsData, error: claimsError } = await authClient.auth.getClaims(
+      authorization.slice("Bearer ".length),
+    );
+    const claims = claimsData?.claims as Record<string, unknown> | undefined;
+    if (
+      claimsError ||
+      !claims ||
+      claims.sub !== user.id ||
+      !hasFreshPasswordAuthentication(claims)
+    ) {
+      return reply({
+        error: "يلزم إعادة تأكيد كلمة المرور قبل حذف الحساب. أعد تسجيل الدخول بكلمة المرور وحاول مجدداً.",
+        code: "FRESH_PASSWORD_REQUIRED",
+      }, 401);
     }
 
     const body = await req.json().catch(() => null);
@@ -205,6 +228,19 @@ Deno.serve(async (req: Request) => {
           }
         }
       }
+    }
+
+    // Remove account-linked signup notification events as well; this table has no
+    // foreign key to auth.users, so deleting the Auth user would leave orphaned IDs.
+    const removeNotificationEvents = await api(
+      url,
+      serviceKey,
+      "/rest/v1/admin_notification_events?user_id=eq." + encodeURIComponent(user.id),
+      { method: "DELETE", headers: { "Prefer": "return=minimal" } },
+    );
+    if (!removeNotificationEvents.ok) {
+      console.error("Account notification cleanup failed", removeNotificationEvents.status);
+      return reply({ error: "تم تنظيف الإعلانات، لكن تعذّر حذف سجل إشعار الحساب. عاود المحاولة أو تواصل مع الإدارة." }, 502);
     }
 
     const deleteUser = await fetch(url + "/auth/v1/admin/users/" + encodeURIComponent(user.id), {
